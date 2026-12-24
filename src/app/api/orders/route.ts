@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminDb, getServerCatalogData } from "@/lib/firebase/server";
+import {
+  getAdminDb,
+  getServerCatalogData,
+  stripUndefinedDeep,
+} from "@/lib/firebase/server";
 import { calculateConfiguratorPricing, computeBestDiscount } from "@/lib/pricing";
 import { sendOrderConfirmationEmail } from "@/lib/email/mailer";
 import { generateDocNumber } from "@/lib/utils";
@@ -172,7 +176,7 @@ export async function POST(req: NextRequest) {
 
         verifiedItems.push({
           type: "pack",
-          packId: raw.packId,
+          ...(raw.packId ? { packId: raw.packId } : {}),
           title: packTitle,
           quantity: qty,
           unitPriceXof: unitPackTotal,
@@ -226,7 +230,7 @@ export async function POST(req: NextRequest) {
       items: verifiedItems,
       subtotalXof,
       discountXof: finalDiscountXof,
-      discountLabel,
+      ...(discountLabel ? { discountLabel } : {}),
       totalXof: finalTotalXof,
       paymentMethod,
       city,
@@ -237,24 +241,42 @@ export async function POST(req: NextRequest) {
       updatedAt: now,
     };
 
+    const cleanOrderDoc = stripUndefinedDeep(orderDoc);
+
     let persisted = false;
     let storageMode: "firestore" | "local-dev" | "none" = "none";
     const adminDb = getAdminDb();
     if (adminDb) {
-      await adminDb.collection("orders").doc(orderNumber).set(orderDoc);
+      await adminDb.collection("orders").doc(orderNumber).set(cleanOrderDoc);
       persisted = true;
       storageMode = "firestore";
     } else if (isLocalDevFallbackEnabled()) {
-      saveLocalOrder(orderDoc);
+      saveLocalOrder(cleanOrderDoc);
       persisted = true;
       storageMode = "local-dev";
     }
 
-    const emailResult = await sendOrderConfirmationEmail(orderDoc, settings);
+    let emailResult: {
+      sent: boolean;
+      provider: "resend" | "smtp" | "log";
+      recipients: string[];
+      error?: string;
+    };
+    try {
+      emailResult = await sendOrderConfirmationEmail(cleanOrderDoc, settings);
+    } catch (emailErr) {
+      console.error("[api/orders] Erreur e-mail non bloquante:", emailErr);
+      emailResult = {
+        sent: false,
+        provider: "log",
+        recipients: [],
+        error: emailErr instanceof Error ? emailErr.message : "Erreur e-mail",
+      };
+    }
 
     return NextResponse.json({
       ok: true,
-      order: orderDoc,
+      order: cleanOrderDoc,
       persisted,
       storageMode,
       pricingSource: source,
@@ -262,8 +284,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("[api/orders] Erreur:", err);
+    const code = (err as { code?: string | number })?.code;
     return NextResponse.json(
-      { error: "Impossible d'enregistrer la commande pour le moment." },
+      {
+        error: "Impossible d'enregistrer la commande pour le moment.",
+        ...(code !== undefined ? { code: String(code) } : {}),
+      },
       { status: 500 }
     );
   }

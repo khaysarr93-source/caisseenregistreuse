@@ -13,16 +13,90 @@ let adminApp: App | null = null;
 let adminDb: Firestore | null = null;
 let adminAuth: Auth | null = null;
 
+/** Supprime récursivement toutes les propriétés à valeur undefined (exigence stricte Firestore Admin SDK) */
+export function stripUndefinedDeep<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefinedDeep(item)) as unknown as T;
+  }
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) {
+        out[k] = stripUndefinedDeep(v);
+      }
+    }
+    return out as T;
+  }
+  return value;
+}
+
+function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteSettings {
+  if (!partial) return DEFAULT_SETTINGS;
+  return {
+    ...DEFAULT_SETTINGS,
+    ...partial,
+    colors: {
+      ...DEFAULT_SETTINGS.colors,
+      ...(partial.colors || {}),
+    },
+    discountRules: Array.isArray(partial.discountRules)
+      ? partial.discountRules
+      : DEFAULT_SETTINGS.discountRules,
+    paymentConfig: {
+      wavePhone: partial.paymentConfig?.wavePhone ?? DEFAULT_SETTINGS.paymentConfig!.wavePhone,
+      wavePaymentUrl:
+        partial.paymentConfig?.wavePaymentUrl ?? DEFAULT_SETTINGS.paymentConfig!.wavePaymentUrl,
+      waveQrImageUrl:
+        partial.paymentConfig?.waveQrImageUrl ?? DEFAULT_SETTINGS.paymentConfig!.waveQrImageUrl,
+      orangeMoneyPhone:
+        partial.paymentConfig?.orangeMoneyPhone ?? DEFAULT_SETTINGS.paymentConfig!.orangeMoneyPhone,
+      orangeMoneyMerchantCode:
+        partial.paymentConfig?.orangeMoneyMerchantCode ??
+        DEFAULT_SETTINGS.paymentConfig!.orangeMoneyMerchantCode,
+      orangeMoneyQrImageUrl:
+        partial.paymentConfig?.orangeMoneyQrImageUrl ??
+        DEFAULT_SETTINGS.paymentConfig!.orangeMoneyQrImageUrl,
+      bankDetails:
+        partial.paymentConfig?.bankDetails ?? DEFAULT_SETTINGS.paymentConfig!.bankDetails,
+      cashNote: partial.paymentConfig?.cashNote ?? DEFAULT_SETTINGS.paymentConfig!.cashNote,
+    },
+    emailTemplates: {
+      orderConfirmation: {
+        ...DEFAULT_SETTINGS.emailTemplates.orderConfirmation,
+        ...(partial.emailTemplates?.orderConfirmation || {}),
+      },
+      quoteRequest: {
+        ...DEFAULT_SETTINGS.emailTemplates.quoteRequest,
+        ...(partial.emailTemplates?.quoteRequest || {}),
+      },
+      statusUpdate: {
+        ...DEFAULT_SETTINGS.emailTemplates.statusUpdate,
+        ...(partial.emailTemplates?.statusUpdate || {}),
+      },
+    },
+  };
+}
+
 function parseServiceAccount(): Record<string, string> | null {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
   if (!raw || raw.trim() === "") return null;
   try {
-    const trimmed = raw.trim();
-    if (trimmed.startsWith("{")) {
-      return JSON.parse(trimmed);
+    let trimmed = raw.trim();
+    if (
+      (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    ) {
+      trimmed = trimmed.slice(1, -1).trim();
     }
-    const decoded = Buffer.from(trimmed, "base64").toString("utf8");
-    return JSON.parse(decoded);
+    const parsed = (
+      trimmed.startsWith("{")
+        ? JSON.parse(trimmed)
+        : JSON.parse(Buffer.from(trimmed, "base64").toString("utf8"))
+    ) as Record<string, string>;
+    if (typeof parsed.private_key === "string") {
+      parsed.private_key = parsed.private_key.replace(/\\n/g, "\n");
+    }
+    return parsed;
   } catch (err) {
     console.error("[firebase-admin] Impossible de parser FIREBASE_SERVICE_ACCOUNT_KEY:", err);
     return null;
@@ -56,6 +130,11 @@ export function getAdminDb(): Firestore | null {
   const app = getAdminApp();
   if (!app) return null;
   adminDb = getFirestore(app);
+  try {
+    adminDb.settings({ ignoreUndefinedProperties: true });
+  } catch {
+    // Déjà initialisé sur une instance serverless chaude
+  }
   return adminDb;
 }
 
@@ -160,7 +239,7 @@ export async function getServerCatalogData(): Promise<{
       ]);
 
       const settings = settingsSnap.exists
-        ? ({ ...DEFAULT_SETTINGS, ...(settingsSnap.data() as Partial<SiteSettings>) } as SiteSettings)
+        ? mergeSiteSettings(settingsSnap.data() as Partial<SiteSettings>)
         : DEFAULT_SETTINGS;
       const categories = !catSnap.empty
         ? catSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Category, "id">) }))
@@ -190,7 +269,7 @@ export async function getServerCatalogData(): Promise<{
     if (restSettings || restProds || restCats || restPacks) {
       return {
         settings: restSettings
-          ? ({ ...DEFAULT_SETTINGS, ...restSettings } as SiteSettings)
+          ? mergeSiteSettings(restSettings)
           : DEFAULT_SETTINGS,
         categories: restCats && restCats.length > 0 ? restCats : DEFAULT_CATEGORIES,
         products: restProds && restProds.length > 0 ? restProds : DEFAULT_PRODUCTS,

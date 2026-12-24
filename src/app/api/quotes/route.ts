@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminDb, getServerCatalogData } from "@/lib/firebase/server";
+import {
+  getAdminDb,
+  getServerCatalogData,
+  stripUndefinedDeep,
+} from "@/lib/firebase/server";
 import { SECTORS } from "@/lib/data/seed-data";
 import { calculateConfiguratorPricing } from "@/lib/pricing";
 import { sendQuoteEmail } from "@/lib/email/mailer";
@@ -87,7 +91,7 @@ export async function POST(req: NextRequest) {
       softwareServicesSubtotalXof: calc.softwareServicesSubtotalXof,
       discountPercent: calc.discountPercent,
       discountXof: calc.discountXof,
-      discountLabel: calc.discountLabel || undefined,
+      ...(calc.discountLabel ? { discountLabel: calc.discountLabel } : {}),
       estimatedTotalXof: calc.estimatedTotalXof,
       customer: {
         fullName,
@@ -103,24 +107,42 @@ export async function POST(req: NextRequest) {
       updatedAt: now,
     };
 
+    const cleanQuoteDoc = stripUndefinedDeep(quoteDoc);
+
     let persisted = false;
     let storageMode: "firestore" | "local-dev" | "none" = "none";
     const adminDb = getAdminDb();
     if (adminDb) {
-      await adminDb.collection("quotes").doc(quoteNumber).set(quoteDoc);
+      await adminDb.collection("quotes").doc(quoteNumber).set(cleanQuoteDoc);
       persisted = true;
       storageMode = "firestore";
     } else if (isLocalDevFallbackEnabled()) {
-      saveLocalQuote(quoteDoc);
+      saveLocalQuote(cleanQuoteDoc);
       persisted = true;
       storageMode = "local-dev";
     }
 
-    const emailResult = await sendQuoteEmail(quoteDoc, settings);
+    let emailResult: {
+      sent: boolean;
+      provider: "resend" | "smtp" | "log";
+      recipients: string[];
+      error?: string;
+    };
+    try {
+      emailResult = await sendQuoteEmail(cleanQuoteDoc, settings);
+    } catch (emailErr) {
+      console.error("[api/quotes] Erreur e-mail non bloquante:", emailErr);
+      emailResult = {
+        sent: false,
+        provider: "log",
+        recipients: [],
+        error: emailErr instanceof Error ? emailErr.message : "Erreur e-mail",
+      };
+    }
 
     return NextResponse.json({
       ok: true,
-      quote: quoteDoc,
+      quote: cleanQuoteDoc,
       persisted,
       storageMode,
       pricingSource: source,
@@ -128,8 +150,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("[api/quotes] Erreur:", err);
+    const code = (err as { code?: string | number })?.code;
     return NextResponse.json(
-      { error: "Erreur serveur lors de la génération du devis." },
+      {
+        error: "Erreur serveur lors de la génération du devis.",
+        ...(code !== undefined ? { code: String(code) } : {}),
+      },
       { status: 500 }
     );
   }
