@@ -122,7 +122,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   emailFollowUp: "contact@senservicestechnology.online",
   phone: "77 595 04 46",
   whatsapp: "+221 78 490 46 98",
-  address: "OuestFoire, Mbour, Médine, Dakar, SN",
+  address: "Sénégal et sous-région",
   hours: "Lun–Ven : 7h30–21h | Sam : 9h–22h | Dim : 10h–13h30",
   coverageZone: "Sénégal & sous-région (Côte d'Ivoire, Bénin, Guinée)",
   websiteUrl: "https://senservicestechnology.com",
@@ -173,7 +173,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       intro:
         "Le statut de votre dossier SenServices Technology vient d'être mis à jour par notre équipe.",
       footer:
-        "SenServices Technology — OuestFoire, Mbour, Médine, Dakar, SN • pos.senservicestechnology.com",
+        "SenServices Technology — Sénégal et sous-région • pos.senservicestechnology.com",
     },
   },
 };

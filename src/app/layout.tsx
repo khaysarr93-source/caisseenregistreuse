@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { SwRegister } from "@/components/layout/SwRegister";
 import { CartDrawer } from "@/components/layout/CartDrawer";
+import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -66,6 +67,7 @@ export default function RootLayout({
           <Footer />
           <MobileBottomNav />
           <CartDrawer />
+          <FloatingWhatsApp />
         </StoreProvider>
       </body>
     </html>

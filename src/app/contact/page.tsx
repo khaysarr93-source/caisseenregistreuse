@@ -50,8 +50,8 @@ export default function ContactPage() {
           Contact &amp; points de présence
         </h1>
         <p className="text-sm sm:text-base text-slate-600">
-          {settings.brandName} vous accompagne à Dakar, Mbour, Thiès et partout en
-          sous-région ({settings.coverageZone}).
+          {settings.brandName} vous accompagne partout au Sénégal et en sous-région
+          ({settings.coverageZone}).
         </p>
       </div>
 
@@ -66,7 +66,7 @@ export default function ContactPage() {
               <li className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-bold text-slate-900">Agences</div>
+                  <div className="font-bold text-slate-900">Adresse</div>
                   <div>{settings.address}</div>
                 </div>
               </li>

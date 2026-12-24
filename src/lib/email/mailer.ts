@@ -55,7 +55,7 @@ function wrapBrandedHtml(params: {
           <tr>
             <td style="background:#F9FAFB;padding:14px 28px;border-top:1px solid #E5E7EB;font-size:11px;color:#6B7280;text-align:center;">
               <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:${escapeHtml(params.accentColor)};color:#FFFFFF;font-weight:600;margin-right:6px;">POS</span>
-              pos.senservicestechnology.com • OuestFoire, Mbour, Médine, Dakar, SN
+              pos.senservicestechnology.com • Sénégal et sous-région
             </td>
           </tr>
         </table>

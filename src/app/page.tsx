@@ -36,7 +36,7 @@ export default function HomePage() {
   const faqItems = [
     {
       q: "Quels moyens de paiement acceptez-vous au Sénégal ?",
-      a: "Nous acceptons Wave, Orange Money, le virement bancaire (entreprises/facturation pro) ainsi que le règlement en espèces à la livraison ou dans nos points de présence à Dakar, Mbour et Médine.",
+      a: "Nous acceptons Wave, Orange Money, le virement bancaire (entreprises/facturation pro) ainsi que le règlement en espèces à la livraison au Sénégal et en sous-région.",
     },
     {
       q: "L'installation et la formation sont-elles assurées sur site ?",
