@@ -160,10 +160,21 @@ export function ProductCard({ product }: { product: Product }) {
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {product.shortDescription}
+                {product.longDescription || product.shortDescription}
               </p>
 
-              <dl className="divide-y divide-slate-100 text-xs border-y border-slate-100 py-1 max-h-40 overflow-y-auto">
+              {product.features && product.features.length > 0 && (
+                <ul className="space-y-1 text-xs text-slate-700 bg-slate-50 rounded-xl p-2.5 border border-slate-100 max-h-36 overflow-y-auto">
+                  {product.features.slice(0, 5).map((feat, i) => (
+                    <li key={i} className="flex items-start gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <dl className="divide-y divide-slate-100 text-xs border-y border-slate-100 py-1 max-h-32 overflow-y-auto">
                 {Object.entries(product.specs || {}).map(([k, v]) => (
                   <div key={k} className="py-1.5 flex justify-between gap-3">
                     <dt className="text-slate-500">{k}</dt>

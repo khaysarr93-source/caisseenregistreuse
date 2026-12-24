@@ -442,29 +442,44 @@ export default function HomePage() {
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {sw.shortDescription}
                 </p>
-                <ul className="space-y-1 text-xs text-slate-600">
-                  {Object.entries(sw.specs || {})
-                    .slice(0, 3)
-                    .map(([k, v]) => (
-                      <li key={k} className="flex items-start gap-1.5">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>{k} :</strong> {v}
-                        </span>
-                      </li>
-                    ))}
+                <ul className="space-y-1.5 text-xs text-slate-700">
+                  {sw.features && sw.features.length > 0
+                    ? sw.features.slice(0, 4).map((feat, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                          <span>{feat}</span>
+                        </li>
+                      ))
+                    : Object.entries(sw.specs || {})
+                        .slice(0, 3)
+                        .map(([k, v]) => (
+                          <li key={k} className="flex items-start gap-1.5">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                            <span>
+                              <strong>{k} :</strong> {v}
+                            </span>
+                          </li>
+                        ))}
                 </ul>
-                <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-base font-extrabold text-[var(--color-accent)]">
                     {formatXof(sw.priceXof)}
                   </span>
-                  <Link
-                    href={`/configurateur?logiciel=${sw.id}`}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white text-xs font-bold px-3.5 h-10 transition"
-                  >
-                    Configurer
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      href={`/produit/${sw.slug}`}
+                      className="inline-flex items-center rounded-xl border border-slate-200 hover:border-[var(--color-secondary)] text-slate-700 text-xs font-bold px-3 h-10 transition"
+                    >
+                      Voir détails
+                    </Link>
+                    <Link
+                      href={`/configurateur?logiciel=${sw.id}`}
+                      className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white text-xs font-bold px-3.5 h-10 transition"
+                    >
+                      Configurer
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </article>
             ))}

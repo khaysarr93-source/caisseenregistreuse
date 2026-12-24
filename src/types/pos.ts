@@ -125,6 +125,8 @@ export interface Product {
   compatibilities: string[];
   badge: BadgeType;
   shortDescription: string;
+  longDescription?: string;
+  features?: string[];
   configuratorType?: ConfiguratorType;
   isActive: boolean;
   featured?: boolean;

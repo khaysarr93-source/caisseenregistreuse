@@ -228,19 +228,31 @@ export async function syncDefaultProductImages(
       continue;
     }
 
+    const patch: Record<string, unknown> = {};
+
     const currentImgs = existing.images || [];
     const usesOnlyLocalDefaults =
       currentImgs.length === 0 ||
       currentImgs.every((img) => img.startsWith("/images/"));
-    if (!usesOnlyLocalDefaults) continue;
-
-    const isSame =
+    const imgsSame =
       currentImgs.length === def.images.length &&
       currentImgs.every((img, idx) => img === def.images[idx]);
-    if (isSame) continue;
+    if (usesOnlyLocalDefaults && !imgsSame) {
+      patch.images = def.images;
+    }
 
-    batch.update(doc(db, "products", def.id), { images: def.images });
-    updatedImages++;
+    // Ajouter les descriptions détaillées / fonctionnalités par défaut si absentes
+    if (!existing.longDescription && def.longDescription) {
+      patch.longDescription = def.longDescription;
+    }
+    if ((!existing.features || existing.features.length === 0) && def.features?.length) {
+      patch.features = def.features;
+    }
+
+    if (Object.keys(patch).length > 0) {
+      batch.update(doc(db, "products", def.id), patch);
+      updatedImages++;
+    }
   }
 
   if (added > 0 || updatedImages > 0) {

@@ -650,6 +650,17 @@ export const DEFAULT_PRODUCTS: Product[] = [
     badge: "Populaire",
     shortDescription:
       "Logiciel intuitif en français plébiscité par les commerçants sénégalais pour sa simplicité.",
+    longDescription:
+      "Suite Fox est un logiciel de caisse et de gestion conçu pour simplifier le quotidien des commerces, supérettes, snacks, pressings et salons au Sénégal. Il vous permet d'encaisser rapidement au code-barres ou en mode tactile, de suivre votre stock en temps réel, de contrôler chaque caissier et de connaître exactement votre chiffre d'affaires et vos bénéfices — même sans connexion Internet.",
+    features: [
+      "Encaissement ultra-rapide tactile ou lecteur code-barres (tickets 58 / 80 mm)",
+      "Gestion de stock temps réel avec alertes automatiques de rupture",
+      "Suivi des ventes par caissier, remise, crédit client et rapport de clôture Z",
+      "Gestion des fournisseurs, achats, marges bénéficiaires et inventaires",
+      "Paiements multi-modes intégrés (Wave, Orange Money, Espèces, Virement)",
+      "Fonctionnement 100 % hors-ligne — zéro interruption en cas de coupure réseau",
+      "Interface 100 % en français, prise en main rapide et support local 6j/7",
+    ],
     configuratorType: "software",
     isActive: true,
     featured: true,
@@ -672,6 +683,17 @@ export const DEFAULT_PRODUCTS: Product[] = [
     badge: "Nouveau",
     shortDescription:
       "Pilotez vos caisses, stocks, achats et comptabilité dans une seule plateforme moderne.",
+    longDescription:
+      "Odoo POS est une solution tout-en-un (Point de Vente + ERP) pensée pour les restaurants structurés, pharmacies, boutiques multi-sites et PME en croissance. Toutes vos caisses se synchronisent automatiquement avec vos entrepôts, vos achats, votre facturation et votre tableau de bord dirigeant accessible à distance depuis téléphone ou ordinateur.",
+    features: [
+      "Interface caisse & restaurant (plan de salle, tables, envoi tickets cuisine/bar)",
+      "Synchronisation temps réel multi-magasins et stocks multi-dépôts",
+      "Mode hors-ligne intelligent avec resynchronisation automatique au retour du réseau",
+      "Facturation, devis, gestion des achats, fournisseurs et fidélité client",
+      "Tableaux de bord analytiques en direct accessibles depuis smartphone (gérant)",
+      "Compatible Windows, Android, tablettes et imprimantes réseau Ethernet/USB",
+      "Évolutif selon vos besoins (comptabilité, RH, e-commerce, CRM)",
+    ],
     configuratorType: "software",
     isActive: true,
     featured: true,
@@ -693,6 +715,16 @@ export const DEFAULT_PRODUCTS: Product[] = [
     badge: "Sur devis",
     shortDescription:
       "Connexion native avec votre comptabilité OHADA et vos états financiers d'entreprise.",
+    longDescription:
+      "La solution Sage Point de Vente & Gestion Commerciale s'adresse aux entreprises, grossistes, pharmacies et réseaux de distribution qui exigent une liaison directe entre la caisse et la comptabilité conforme au référentiel SYSCOHADA. Chaque ticket, facture ou encaissement alimente automatiquement votre gestion commerciale et vos écritures comptables.",
+    features: [
+      "Transfert automatique des ventes de caisse vers la comptabilité SYSCOHADA",
+      "Gestion complète des devis, bons de livraison, factures et avoirs",
+      "Tarification avancée (gros / demi-gros / détail, remises par catégorie client)",
+      "Traçabilité des stocks, valorisation (CUMP / FIFO) et suivi multi-dépôts",
+      "Suivi des règlements clients, échéances, relances et lettrage comptable",
+      "États financiers, journaux de ventes et rapports fiscaux prêts pour l'expert-comptable",
+    ],
     configuratorType: "software",
     isActive: true,
   },

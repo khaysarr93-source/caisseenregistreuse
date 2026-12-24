@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   ArrowLeft,
   Check,
+  CheckCircle2,
   MessageCircle,
   ShieldCheck,
   ShoppingCart,
@@ -265,6 +266,44 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Présentation détaillée / Ce que fait ce logiciel */}
+      {(product.longDescription || (product.features && product.features.length > 0)) && (
+        <section className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-8 shadow-xs space-y-5">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-secondary)]">
+              {product.configuratorType === "software"
+                ? "Fonctionnalités & usages"
+                : "Présentation détaillée"}
+            </span>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--color-primary)] mt-1">
+              {product.configuratorType === "software"
+                ? "Ce que fait ce logiciel au quotidien"
+                : "Détails du produit"}
+            </h2>
+          </div>
+
+          {product.longDescription && (
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
+              {product.longDescription}
+            </p>
+          )}
+
+          {product.features && product.features.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              {product.features.map((feat, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl bg-slate-50 border border-slate-100 p-3.5 flex items-start gap-2.5 text-sm text-slate-800"
+                >
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="leading-snug">{feat}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="space-y-4">

@@ -26,7 +26,7 @@ import {
 import { generateQuotePdf } from "@/lib/pdf/generateQuotePdf";
 import { DynamicIcon } from "@/components/ui/DynamicIcon";
 import { buildWhatsAppUrl, cn, formatXof } from "@/lib/utils";
-import type { Quote, SectorId } from "@/types/pos";
+import type { Product, Quote, SectorId } from "@/types/pos";
 
 function ConfigurateurContent() {
   const router = useRouter();
@@ -47,6 +47,7 @@ function ConfigurateurContent() {
   const [softwareId, setSoftwareId] = useState<string | null>(null);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [infoSoftware, setInfoSoftware] = useState<Product | null>(null);
 
   // Modale devis PDF / e-mail
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
@@ -787,12 +788,19 @@ function ConfigurateurContent() {
                 {softwares.map((sw) => {
                   const selected = softwareId === sw.id;
                   return (
-                    <button
+                    <div
                       key={sw.id}
-                      type="button"
                       onClick={() => setSoftwareId(selected ? null : sw.id)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSoftwareId(selected ? null : sw.id);
+                        }
+                      }}
                       className={cn(
-                        "rounded-xl border-2 p-3.5 text-left flex flex-col justify-between gap-2 transition cursor-pointer",
+                        "rounded-xl border-2 p-3.5 text-left flex flex-col justify-between gap-2.5 transition cursor-pointer",
                         selected
                           ? "border-[var(--color-secondary)] bg-[var(--color-secondary)]/5"
                           : "border-slate-200 hover:border-slate-300 bg-white"
@@ -810,11 +818,33 @@ function ConfigurateurContent() {
                         <p className="text-xs text-slate-500 mt-1 line-clamp-2">
                           {sw.shortDescription}
                         </p>
+                        {sw.features && sw.features.length > 0 && (
+                          <ul className="mt-2 space-y-1 text-[11px] text-slate-600">
+                            {sw.features.slice(0, 2).map((feat, i) => (
+                              <li key={i} className="flex items-start gap-1">
+                                <Check className="h-3 w-3 text-emerald-600 shrink-0 mt-0.5" />
+                                <span className="line-clamp-1">{feat}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
-                      <span className="text-sm font-extrabold text-[var(--color-accent)]">
-                        {formatXof(sw.priceXof)}
-                      </span>
-                    </button>
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                        <span className="text-sm font-extrabold text-[var(--color-accent)]">
+                          {formatXof(sw.priceXof)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setInfoSoftware(sw);
+                          }}
+                          className="text-[11px] font-bold text-[var(--color-secondary)] hover:underline cursor-pointer"
+                        >
+                          Ce qu&apos;il fait →
+                        </button>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
@@ -994,6 +1024,71 @@ function ConfigurateurContent() {
                 {submittingQuote ? "Génération en cours..." : "Générer le PDF & Envoyer"}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modale détail Logiciel (sans quitter la configuration) */}
+      {infoSoftware && (
+        <div
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setInfoSoftware(null)}
+        >
+          <div
+            className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[var(--color-primary)] text-white px-5 py-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-sky-200 font-bold">
+                  Ce que fait ce logiciel
+                </div>
+                <h3 className="font-extrabold text-base leading-snug">
+                  {infoSoftware.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInfoSoftware(null)}
+                className="text-white/80 hover:text-white cursor-pointer"
+                aria-label="Fermer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <p className="text-sm text-slate-700 leading-relaxed">
+                {infoSoftware.longDescription || infoSoftware.shortDescription}
+              </p>
+              {infoSoftware.features && infoSoftware.features.length > 0 && (
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-800">
+                  {infoSoftware.features.map((feat, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-100 p-2.5"
+                    >
+                      <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <span className="text-lg font-extrabold text-[var(--color-accent)]">
+                  {formatXof(infoSoftware.priceXof)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSoftwareId(infoSoftware.id);
+                    setInfoSoftware(null);
+                  }}
+                  className="h-11 px-5 rounded-xl bg-[var(--color-secondary)] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                >
+                  Choisir ce logiciel
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

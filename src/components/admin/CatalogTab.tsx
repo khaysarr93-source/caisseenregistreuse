@@ -510,7 +510,7 @@ export function CatalogTab({
               />
               <textarea
                 rows={2}
-                placeholder="Description courte"
+                placeholder="Description courte (résumé carte produit)"
                 value={editingProd.shortDescription}
                 onChange={(e) =>
                   setEditingProd({
@@ -519,6 +519,33 @@ export function CatalogTab({
                   })
                 }
                 className="sm:col-span-2 p-3 rounded-lg border border-slate-200"
+              />
+              <textarea
+                rows={3}
+                placeholder="Description détaillée : ce que fait ce logiciel / produit au quotidien..."
+                value={editingProd.longDescription || ""}
+                onChange={(e) =>
+                  setEditingProd({
+                    ...editingProd,
+                    longDescription: e.target.value,
+                  })
+                }
+                className="sm:col-span-2 p-3 rounded-lg border border-slate-200"
+              />
+              <textarea
+                rows={4}
+                placeholder="Fonctionnalités clés (1 ligne par fonctionnalité)"
+                value={(editingProd.features || []).join("\n")}
+                onChange={(e) =>
+                  setEditingProd({
+                    ...editingProd,
+                    features: e.target.value
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter(Boolean),
+                  })
+                }
+                className="sm:col-span-2 p-3 rounded-lg border border-slate-200 text-xs"
               />
             </div>
 
