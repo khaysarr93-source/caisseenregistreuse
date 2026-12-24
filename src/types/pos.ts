@@ -68,6 +68,17 @@ export interface EmailTemplate {
   footer: string;
 }
 
+export interface PaymentConfig {
+  wavePhone: string;
+  wavePaymentUrl: string;
+  waveQrImageUrl: string;
+  orangeMoneyPhone: string;
+  orangeMoneyMerchantCode: string;
+  orangeMoneyQrImageUrl: string;
+  bankDetails: string;
+  cashNote: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   slogan: string;
@@ -83,6 +94,7 @@ export interface SiteSettings {
   websiteUrl: string;
   facebookUrl: string;
   discountRules: DiscountRule[];
+  paymentConfig?: PaymentConfig;
   emailTemplates: {
     orderConfirmation: EmailTemplate;
     quoteRequest: EmailTemplate;

@@ -153,6 +153,17 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       isActive: true,
     },
   ],
+  paymentConfig: {
+    wavePhone: "77 595 04 46",
+    wavePaymentUrl: "",
+    waveQrImageUrl: "",
+    orangeMoneyPhone: "77 595 04 46",
+    orangeMoneyMerchantCode: "",
+    orangeMoneyQrImageUrl: "",
+    bankDetails: "",
+    cashNote:
+      "Règlement en espèces possible à la livraison ou lors de l'installation sur site au Sénégal.",
+  },
   emailTemplates: {
     orderConfirmation: {
       subject: "Confirmation de votre commande {{orderNumber}} — SenServices Technology",

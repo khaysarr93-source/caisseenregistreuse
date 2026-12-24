@@ -231,7 +231,7 @@ export async function POST(req: NextRequest) {
       paymentMethod,
       city,
       country,
-      status: "Nouveau",
+      status: paymentMethod === "Espèces" ? "Nouveau" : "En attente paiement",
       notes: body.notes?.trim() || "",
       createdAt: now,
       updatedAt: now,
