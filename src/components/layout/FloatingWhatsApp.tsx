@@ -26,7 +26,7 @@ export function FloatingWhatsApp() {
       title={`Discuter sur WhatsApp (${settings.whatsapp})`}
       className={cn(
         "fixed right-3.5 md:right-6 z-40 group flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-[0_6px_24px_rgba(37,211,102,0.45)] transition-all duration-200 hover:scale-105 active:scale-95",
-        isConfigurator ? "bottom-36 md:bottom-6" : "bottom-20 md:bottom-6"
+        isConfigurator ? "bottom-44 md:bottom-28" : "bottom-40 md:bottom-28"
       )}
     >
       {/* Halo pulsant discret */}
