@@ -1,0 +1,42 @@
+{
+  "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/caissenregistreuse",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/caissenregistreuse/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/caisses",
+      "destination": "/catalogue",
+      "permanent": true
+    },
+    {
+      "source": "/caisses/:path*",
+      "destination": "/catalogue/:path*",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "SenServices Technology — Boutique Caisse Enregistreuse",
+  "short_name": "SenServices POS",
+  "description": "Solutions d'encaissement professionnelles, caisses tactiles, périphériques, logiciels Suite Fox, Odoo & Sage au Sénégal et en sous-région.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F6FA",
+  "theme_color": "#0F2B5B",
+  "lang": "fr",
+  "categories": ["business", "shopping", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Configurer mon pack",
+      "short_name": "Configurateur",
+      "description": "Composer un pack caisse sur mesure en FCFA",
+      "url": "/configurateur",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Catalogue POS",
+      "short_name": "Catalogue",
+      "description": "Parcourir les caisses tactiles et périphériques",
+      "url": "/catalogue",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

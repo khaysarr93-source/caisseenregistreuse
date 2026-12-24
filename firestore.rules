@@ -1,0 +1,86 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helpers d'authentification et de rôles RBAC
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasActiveProfile() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().data.isActive == true;
+    }
+
+    function isSuperAdmin() {
+      return hasActiveProfile() && userDoc().data.role == 'super_admin';
+    }
+
+    function isStaff() {
+      return hasActiveProfile()
+        && userDoc().data.role in ['super_admin', 'commercial', 'technicien'];
+    }
+
+    function canManageOrders() {
+      return hasActiveProfile()
+        && userDoc().data.role in ['super_admin', 'commercial', 'technicien'];
+    }
+
+    // Paramètres globaux du site (charte, slides, remises, coordonnées)
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // Catégories de la boutique
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // Produits du catalogue et configurateur
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // Packs pré-remplis par secteur d'activité
+    match /packs/{packId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // Commandes : création exclusivement via API serveur Vercel (Admin SDK)
+    // Lecture et mise à jour réservées à l'équipe authentifiée
+    match /orders/{orderId} {
+      allow read: if canManageOrders();
+      allow create: if false;
+      allow update: if canManageOrders();
+      allow delete: if isSuperAdmin();
+    }
+
+    // Devis qualifiés : création exclusivement via API serveur Vercel (Admin SDK)
+    match /quotes/{quoteId} {
+      allow read: if canManageOrders();
+      allow create: if false;
+      allow update: if canManageOrders();
+      allow delete: if isSuperAdmin();
+    }
+
+    // Profils utilisateurs et rôles admin
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow write: if isSuperAdmin();
+    }
+
+    // Refuser tout autre chemin par défaut
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
