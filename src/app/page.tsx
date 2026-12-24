@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Truck,
-  Sparkles,
   ShoppingCart,
   ChevronDown,
   Layers,
@@ -222,7 +221,6 @@ export default function HomePage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-sky-200 mb-3">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--color-accent)]" />
               Configurateur temps réel • FCFA (XOF)
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">

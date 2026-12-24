@@ -12,7 +12,6 @@ import {
   Minus,
   Plus,
   ShoppingCart,
-  Sparkles,
   X,
   AlertCircle,
   RotateCcw,
@@ -532,7 +531,6 @@ function ConfigurateurContent() {
     <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 pb-32 lg:pb-12 space-y-6">
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] px-3 py-1 text-xs font-bold mb-2">
-          <Sparkles className="h-3.5 w-3.5" />
           Calcul instantané en FCFA (XOF)
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)]">
