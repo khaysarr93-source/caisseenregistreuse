@@ -1,169 +1,226 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import { formatDateFr, formatXof } from "@/lib/utils";
+import {
+  drawInfoCards,
+  drawPageFooters,
+  drawPdfHeader,
+  formatPdfDate,
+  formatPdfXof,
+  hexToRgb,
+  sanitizePdfText,
+} from "@/lib/pdf/pdfHelpers";
 import type { Order, SiteSettings } from "@/types/pos";
-
-function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace("#", "");
-  if (clean.length !== 6) return [15, 43, 91];
-  return [
-    parseInt(clean.slice(0, 2), 16),
-    parseInt(clean.slice(2, 4), 16),
-    parseInt(clean.slice(4, 6), 16),
-  ];
-}
 
 export function generateOrderPdf(order: Order, settings: SiteSettings) {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const primary = hexToRgb(settings.colors.primary || "#0F2B5B");
-  const accent = hexToRgb(settings.colors.accent || "#F97316");
+  const primary = hexToRgb(settings.colors.primary, [15, 43, 91]);
+  const accent = hexToRgb(settings.colors.accent, [249, 115, 22]);
 
-  // En-tête navy
-  doc.setFillColor(primary[0], primary[1], primary[2]);
-  doc.rect(0, 0, 210, 36, "F");
+  // 1. En-tête brandé sans chevauchement
+  const afterHeaderY = drawPdfHeader(doc, {
+    primary,
+    accent,
+    brandName: settings.brandName,
+    slogan: settings.slogan,
+    address: settings.address,
+    phone: settings.phone,
+    whatsapp: settings.whatsapp,
+    badgeTitle: "BON DE COMMANDE",
+    docNumber: order.orderNumber,
+    subtitleRight: `Statut : ${sanitizePdfText(order.status)}`,
+  });
 
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text(settings.brandName, 14, 15);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  doc.text(settings.slogan.replace(/[«»]/g, ""), 14, 21);
-  doc.text(
-    `${settings.address}  •  Tél : ${settings.phone}  •  WhatsApp : ${settings.whatsapp}`,
-    14,
-    28
+  // 2. Cartes Facturation / Livraison & Détails commande
+  const afterCardsY = drawInfoCards(
+    doc,
+    {
+      title: "Facturation & livraison",
+      lines: [
+        { value: order.customer.fullName, bold: true },
+        ...(order.customer.company
+          ? [{ label: "Société", value: order.customer.company }]
+          : []),
+        { label: "Tél", value: order.customer.phone },
+        { label: "E-mail", value: order.customer.email },
+        {
+          label: "Adresse",
+          value: order.customer.address || `${order.city}, ${order.country}`,
+        },
+      ],
+    },
+    {
+      title: "Détails de la commande",
+      lines: [
+        { label: "Numéro", value: order.orderNumber, bold: true },
+        { label: "Date", value: formatPdfDate(order.createdAt) },
+        { label: "Paiement", value: order.paymentMethod },
+        { label: "Zone", value: `${order.city}, ${order.country}` },
+        { label: "Statut", value: order.status },
+      ],
+    },
+    afterHeaderY,
+    primary
   );
 
-  // Badge Proforma / Bon de commande
-  doc.setFillColor(accent[0], accent[1], accent[2]);
-  doc.roundedRect(136, 9, 60, 18, 2, 2, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.text("BON DE COMMANDE", 166, 16, { align: "center" });
-  doc.setFontSize(10);
-  doc.text(order.orderNumber, 166, 23, { align: "center" });
-
-  // Client & infos commande
-  doc.setTextColor(17, 24, 39);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10.5);
-  doc.text("Facturation / Livraison", 14, 48);
-  doc.text("Détails commande", 120, 48);
-
-  doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
-  doc.setTextColor(55, 65, 81);
-  const clientLines = [
-    order.customer.fullName,
-    order.customer.company ? `Société : ${order.customer.company}` : null,
-    `Tél : ${order.customer.phone}`,
-    `E-mail : ${order.customer.email}`,
-    order.customer.address
-      ? `Adresse : ${order.customer.address}`
-      : `Zone : ${order.city}, ${order.country}`,
-  ].filter(Boolean) as string[];
-  clientLines.forEach((line, i) => doc.text(line, 14, 54 + i * 5));
+  doc.setTextColor(primary[0], primary[1], primary[2]);
+  doc.text("DETAIL DES ARTICLES ET PACKS COMMANDES", 14, afterCardsY);
 
-  doc.text(`Date : ${formatDateFr(order.createdAt)}`, 120, 54);
-  doc.text(`Statut : ${order.status}`, 120, 59);
-  doc.text(`Paiement : ${order.paymentMethod}`, 120, 64);
-  doc.text(`Livraison : ${order.city}, ${order.country}`, 120, 69);
-
-  // Lignes articles & packs
+  // 3. Tableau propre (largeur totale exacte = 182 mm)
   const rows: string[][] = [];
   for (const item of order.items) {
     rows.push([
-      item.title,
+      sanitizePdfText(item.title),
       item.type === "pack" ? "Pack POS" : "Article",
       String(item.quantity),
-      formatXof(item.unitPriceXof),
-      formatXof(item.lineTotalXof),
+      formatPdfXof(item.unitPriceXof),
+      formatPdfXof(item.lineTotalXof),
     ]);
     if (item.configItems && item.configItems.length > 0) {
       for (const sub of item.configItems) {
         rows.push([
-          `   ↳ ${sub.title}`,
+          `  > ${sanitizePdfText(sub.title)}`,
           "Inclus",
           String(sub.quantity * item.quantity),
-          formatXof(sub.unitPriceXof),
-          "—",
+          formatPdfXof(sub.unitPriceXof),
+          "-",
         ]);
       }
     }
   }
 
   autoTable(doc, {
-    startY: 84,
+    startY: afterCardsY + 3,
     head: [["Désignation", "Type", "Qté", "P.U. TTC", "Total TTC"]],
     body: rows,
-    theme: "grid",
+    theme: "striped",
     headStyles: {
       fillColor: primary,
-      textColor: 255,
-      fontSize: 9,
+      textColor: [255, 255, 255],
+      fontSize: 8.6,
       fontStyle: "bold",
+      cellPadding: 3.2,
     },
     bodyStyles: {
-      fontSize: 8.5,
-      textColor: [31, 41, 55],
+      fontSize: 8.3,
+      textColor: [30, 41, 59],
+      cellPadding: 2.8,
+      valign: "middle",
+    },
+    alternateRowStyles: {
+      fillColor: [248, 250, 252],
+    },
+    styles: {
+      lineColor: [226, 232, 240],
+      lineWidth: 0.2,
+      overflow: "linebreak",
     },
     columnStyles: {
-      0: { cellWidth: 86 },
-      1: { cellWidth: 22 },
-      2: { cellWidth: 14, halign: "center" },
-      3: { cellWidth: 30, halign: "right" },
-      4: { cellWidth: 30, halign: "right" },
+      0: { cellWidth: 78, halign: "left" },
+      1: { cellWidth: 22, halign: "left", textColor: [71, 85, 105] },
+      2: { cellWidth: 14, halign: "center", fontStyle: "bold" },
+      3: { cellWidth: 34, halign: "right" },
+      4: { cellWidth: 34, halign: "right", fontStyle: "bold", textColor: [15, 23, 42] },
     },
-    margin: { left: 14, right: 14 },
+    didParseCell: (data) => {
+      if (data.section === "head") {
+        if (data.column.index === 2) data.cell.styles.halign = "center";
+        if (data.column.index >= 3) data.cell.styles.halign = "right";
+      }
+      if (data.section === "body" && data.cell.raw === "Inclus") {
+        data.cell.styles.textColor = [100, 116, 139];
+      }
+    },
+    margin: { left: 14, right: 14, bottom: 26 },
   });
 
-  const finalY =
-    ((doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable
-      ?.finalY || 140) + 10;
+  let y =
+    ((doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ||
+      afterCardsY + 40) + 8;
 
-  doc.setFillColor(244, 246, 250);
-  doc.roundedRect(114, finalY, 82, 30, 3, 3, "F");
+  const hasDiscount = order.discountXof > 0;
+  const totalBoxH = 10 + (hasDiscount ? 2 : 1) * 6.5 + 14;
+  if (y + totalBoxH + 18 > 274) {
+    doc.addPage();
+    y = 20;
+  }
 
-  doc.setFontSize(9.5);
-  doc.setTextColor(55, 65, 81);
+  // Notes client / Paiement à gauche
+  const leftW = 88;
+  const noteLines = [
+    `- Mode choisi : ${sanitizePdfText(order.paymentMethod)}.`,
+    `- Suivi : ${sanitizePdfText(settings.emailFollowUp)}.`,
+    ...(order.notes
+      ? [`- Instructions : ${sanitizePdfText(order.notes)}`]
+      : []),
+  ];
   doc.setFont("helvetica", "normal");
-  doc.text("Sous-total :", 118, finalY + 8);
-  doc.text(formatXof(order.subtotalXof), 192, finalY + 8, { align: "right" });
+  doc.setFontSize(8);
+  const wrappedNotes: string[] = [];
+  for (const l of noteLines) {
+    wrappedNotes.push(...(doc.splitTextToSize(l, leftW - 8) as string[]));
+  }
+  const noteBoxH = Math.max(totalBoxH, 12 + wrappedNotes.length * 4.2 + 3);
 
-  if (order.discountXof > 0) {
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(14, y, leftW, noteBoxH, 2.2, 2.2, "FD");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.8);
+  doc.setTextColor(primary[0], primary[1], primary[2]);
+  doc.text("REGLEMENT & INSTRUCTIONS", 18.5, y + 6.5);
+  doc.line(18.5, y + 8.5, 14 + leftW - 4.5, y + 8.5);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(51, 65, 85);
+  let ny = y + 13.5;
+  for (const line of wrappedNotes) {
+    doc.text(line, 18.5, ny);
+    ny += 4.2;
+  }
+
+  // Récapitulatif à droite
+  const rightX = 108;
+  const rightW = 88;
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(rightX, y, rightW, totalBoxH, 2.2, 2.2, "FD");
+
+  let ty = y + 7.5;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.8);
+  doc.setTextColor(51, 65, 85);
+  doc.text("Sous-total TTC", rightX + 4.5, ty);
+  doc.text(formatPdfXof(order.subtotalXof), rightX + rightW - 4.5, ty, { align: "right" });
+  ty += 6.5;
+
+  if (hasDiscount) {
+    doc.setFont("helvetica", "bold");
     doc.setTextColor(5, 150, 105);
-    doc.text("Remise :", 118, finalY + 14);
-    doc.text(`-${formatXof(order.discountXof)}`, 192, finalY + 14, {
+    doc.text("Remise", rightX + 4.5, ty);
+    doc.text(`-${formatPdfXof(order.discountXof)}`, rightX + rightW - 4.5, ty, {
       align: "right",
     });
   }
 
-  doc.setTextColor(primary[0], primary[1], primary[2]);
+  const barY = y + totalBoxH - 12;
+  doc.setFillColor(primary[0], primary[1], primary[2]);
+  doc.roundedRect(rightX, barY, rightW, 12, 2, 2, "F");
+  doc.rect(rightX, barY, rightW, 3, "F");
+
+  doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text("Total TTC :", 118, finalY + 23);
-  doc.text(formatXof(order.totalXof), 192, finalY + 23, { align: "right" });
+  doc.setFontSize(9.5);
+  doc.text("TOTAL A PAYER TTC", rightX + 4.5, barY + 7.6);
+  doc.setFontSize(10.5);
+  doc.text(formatPdfXof(order.totalXof), rightX + rightW - 4.5, barY + 7.6, {
+    align: "right",
+  });
 
-  if (order.notes) {
-    doc.setTextColor(55, 65, 81);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9.5);
-    doc.text("Instructions client :", 14, finalY + 42);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.8);
-    doc.text(doc.splitTextToSize(order.notes, 180), 14, finalY + 48);
-  }
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.2);
-  doc.setTextColor(107, 114, 128);
-  doc.text(
-    `Suivi central : ${settings.emailFollowUp} • pos.senservicestechnology.com • Paiements : Wave / Orange Money / Virement / Espèces`,
-    14,
-    285
-  );
+  drawPageFooters(doc, settings, primary);
 
   doc.save(`${order.orderNumber}-Proforma-SenServices.pdf`);
 }
