@@ -52,14 +52,14 @@ export function CatalogTab({
     setSyncingImgs(true);
     setStatus(null);
     try {
-      const count = await syncDefaultProductImages(products);
+      const { added, updatedImages } = await syncDefaultProductImages(products);
       await onSaved();
       setStatus({
         type: "ok",
         msg:
-          count > 0
-            ? `${count} produit(s) mis à jour avec les nouvelles photos studio par défaut (prix, stocks et photos importées conservés).`
-            : "Toutes les photos par défaut sont déjà à jour dans Firestore.",
+          added > 0 || updatedImages > 0
+            ? `Synchronisation réussie : ${added} nouveau(x) produit(s) ajouté(s), ${updatedImages} photo(s) actualisée(s) (prix, stocks et photos importées conservés).`
+            : "Le catalogue et toutes les photos par défaut sont déjà à jour dans Firestore.",
       });
     } catch (err) {
       setStatus({
@@ -307,8 +307,8 @@ export function CatalogTab({
                   className={`h-3.5 w-3.5 ${syncingImgs ? "animate-spin" : ""}`}
                 />
                 {syncingImgs
-                  ? "Actualisation..."
-                  : "Actualiser photos par défaut"}
+                  ? "Synchronisation..."
+                  : "Synchroniser catalogue & photos"}
               </button>
               <button
                 type="button"

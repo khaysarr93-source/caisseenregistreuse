@@ -204,25 +204,31 @@ export async function seedFirestoreDefaults(): Promise<void> {
 }
 
 /**
- * Met à jour uniquement le champ `images` des produits par défaut dont les
- * photos utilisent encore d'anciens chemins locaux `/images/...` (sans toucher
- * aux prix, stocks, fiches techniques ni aux photos personnalisées/Data URL).
+ * Synchronise de façon non destructive les produits par défaut avec Firestore :
+ * - Ajoute les nouveaux produits par défaut absents de Firestore
+ * - Met à jour uniquement le champ `images` des produits utilisant encore des
+ *   chemins locaux `/images/...` (ne touche jamais aux prix, stocks ou Data URLs).
  */
 export async function syncDefaultProductImages(
   currentProducts: Product[]
-): Promise<number> {
+): Promise<{ added: number; updatedImages: number }> {
   const db = getFirebaseDb();
   if (!db) throw new Error("Firebase non configuré.");
 
-  const defaultMap = new Map(DEFAULT_PRODUCTS.map((p) => [p.id, p]));
+  const currentMap = new Map(currentProducts.map((p) => [p.id, p]));
   const batch = writeBatch(db);
-  let updatedCount = 0;
+  let added = 0;
+  let updatedImages = 0;
 
-  for (const prod of currentProducts) {
-    const def = defaultMap.get(prod.id);
-    if (!def) continue;
+  for (const def of DEFAULT_PRODUCTS) {
+    const existing = currentMap.get(def.id);
+    if (!existing) {
+      batch.set(doc(db, "products", def.id), def);
+      added++;
+      continue;
+    }
 
-    const currentImgs = prod.images || [];
+    const currentImgs = existing.images || [];
     const usesOnlyLocalDefaults =
       currentImgs.length === 0 ||
       currentImgs.every((img) => img.startsWith("/images/"));
@@ -233,14 +239,14 @@ export async function syncDefaultProductImages(
       currentImgs.every((img, idx) => img === def.images[idx]);
     if (isSame) continue;
 
-    batch.update(doc(db, "products", prod.id), { images: def.images });
-    updatedCount++;
+    batch.update(doc(db, "products", def.id), { images: def.images });
+    updatedImages++;
   }
 
-  if (updatedCount > 0) {
+  if (added > 0 || updatedImages > 0) {
     await batch.commit();
   }
-  return updatedCount;
+  return { added, updatedImages };
 }
 
 export async function saveSettings(settings: SiteSettings): Promise<void> {
