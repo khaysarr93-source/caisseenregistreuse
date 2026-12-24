@@ -203,6 +203,46 @@ export async function seedFirestoreDefaults(): Promise<void> {
   await batch.commit();
 }
 
+/**
+ * Met à jour uniquement le champ `images` des produits par défaut dont les
+ * photos utilisent encore d'anciens chemins locaux `/images/...` (sans toucher
+ * aux prix, stocks, fiches techniques ni aux photos personnalisées/Data URL).
+ */
+export async function syncDefaultProductImages(
+  currentProducts: Product[]
+): Promise<number> {
+  const db = getFirebaseDb();
+  if (!db) throw new Error("Firebase non configuré.");
+
+  const defaultMap = new Map(DEFAULT_PRODUCTS.map((p) => [p.id, p]));
+  const batch = writeBatch(db);
+  let updatedCount = 0;
+
+  for (const prod of currentProducts) {
+    const def = defaultMap.get(prod.id);
+    if (!def) continue;
+
+    const currentImgs = prod.images || [];
+    const usesOnlyLocalDefaults =
+      currentImgs.length === 0 ||
+      currentImgs.every((img) => img.startsWith("/images/"));
+    if (!usesOnlyLocalDefaults) continue;
+
+    const isSame =
+      currentImgs.length === def.images.length &&
+      currentImgs.every((img, idx) => img === def.images[idx]);
+    if (isSame) continue;
+
+    batch.update(doc(db, "products", prod.id), { images: def.images });
+    updatedCount++;
+  }
+
+  if (updatedCount > 0) {
+    await batch.commit();
+  }
+  return updatedCount;
+}
+
 export async function saveSettings(settings: SiteSettings): Promise<void> {
   const db = getFirebaseDb();
   if (!db) throw new Error("Firebase non configuré.");

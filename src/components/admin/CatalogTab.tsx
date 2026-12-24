@@ -10,12 +10,14 @@ import {
   CheckCircle2,
   AlertCircle,
   Upload,
+  RefreshCw,
 } from "lucide-react";
 import {
   removeCategory,
   removeProduct,
   saveCategory,
   saveProduct,
+  syncDefaultProductImages,
 } from "@/lib/data/store";
 import {
   compressImageToDataUrl,
@@ -43,7 +45,34 @@ export function CatalogTab({
   const [uploadingImg, setUploadingImg] = useState(false);
 
   const [editingCat, setEditingCat] = useState<Category | null>(null);
+  const [syncingImgs, setSyncingImgs] = useState(false);
   const [status, setStatus] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
+
+  const handleSyncDefaultImages = async () => {
+    setSyncingImgs(true);
+    setStatus(null);
+    try {
+      const count = await syncDefaultProductImages(products);
+      await onSaved();
+      setStatus({
+        type: "ok",
+        msg:
+          count > 0
+            ? `${count} produit(s) mis à jour avec les nouvelles photos studio par défaut (prix, stocks et photos importées conservés).`
+            : "Toutes les photos par défaut sont déjà à jour dans Firestore.",
+      });
+    } catch (err) {
+      setStatus({
+        type: "err",
+        msg:
+          err instanceof Error
+            ? err.message
+            : "Erreur lors de l'actualisation des photos.",
+      });
+    } finally {
+      setSyncingImgs(false);
+    }
+  };
 
   const openEditProduct = (prod: Product) => {
     const clone = structuredClone(prod);
@@ -267,14 +296,29 @@ export function CatalogTab({
             Catalogue produits ({products.length})
           </h3>
           {canEdit && (
-            <button
-              type="button"
-              onClick={openNewProduct}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-accent)] text-white text-xs font-bold px-3.5 h-10 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              Nouveau produit
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={syncingImgs}
+                onClick={() => void handleSyncDefaultImages()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-60 text-slate-700 text-xs font-bold px-3 h-10 cursor-pointer"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${syncingImgs ? "animate-spin" : ""}`}
+                />
+                {syncingImgs
+                  ? "Actualisation..."
+                  : "Actualiser photos par défaut"}
+              </button>
+              <button
+                type="button"
+                onClick={openNewProduct}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-accent)] text-white text-xs font-bold px-3.5 h-10 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                Nouveau produit
+              </button>
+            </div>
           )}
         </div>
 

@@ -471,7 +471,10 @@ export const DEFAULT_PRODUCTS: Product[] = [
     categoryId: "cat-caisses-tpe",
     priceXof: 39000,
     stock: 11,
-    images: ["/images/products/prod-terminal.webp"],
+    images: [
+      "/images/products/prod-vfd-display.webp",
+      "/images/products/prod-vfd-display-detail.webp",
+    ],
     specs: {
       Affichage: "2 × 20 caractères verts haute visibilité",
       Mât: "Télescopique orientable à 360°",
