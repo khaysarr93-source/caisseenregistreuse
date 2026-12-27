@@ -7,6 +7,12 @@ export interface EmailSendResult {
   provider: "resend" | "smtp" | "log";
   recipients: string[];
   error?: string;
+  meta?: {
+    host?: string;
+    port?: number;
+    secure?: boolean;
+    fallbackUsed?: boolean;
+  };
 }
 
 function interpolate(text: string, vars: Record<string, string>): string {
@@ -79,17 +85,21 @@ async function dispatchEmail(params: {
     return { sent: false, provider: "log", recipients: [], error: "Aucun destinataire valide" };
   }
 
+  const smtpHost = (process.env.SMTP_HOST || "").trim();
+  const smtpUser = (process.env.SMTP_USER || "").trim();
+  const smtpPass = process.env.SMTP_PASS || "";
+  const resendKey = (process.env.RESEND_API_KEY || "").trim();
   const from =
-    process.env.EMAIL_FROM ||
-    "SenServices Technology POS <contact@senservicestechnology.online>";
+    (process.env.EMAIL_FROM || "").trim() ||
+    `SenServices Technology POS <${smtpUser || "contact@senservicestechnology.online"}>`;
 
   // Option 1 : Resend API
-  if (process.env.RESEND_API_KEY) {
+  if (resendKey) {
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          Authorization: `Bearer ${resendKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -116,22 +126,29 @@ async function dispatchEmail(params: {
     }
   }
 
-  // Option 2 : SMTP Nodemailer
-  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-    try {
-      const port = Number(process.env.SMTP_PORT || 465);
-      const secure =
-        process.env.SMTP_SECURE !== undefined
-          ? process.env.SMTP_SECURE === "true"
-          : port === 465;
+  // Option 2 : SMTP Nodemailer (avec timeouts, SNI TLS et repli auto 465 -> 587 STARTTLS)
+  if (smtpHost && smtpUser && smtpPass) {
+    const portRaw = (process.env.SMTP_PORT || "465").trim();
+    const port = Number(portRaw) || 465;
+    const secureEnv = (process.env.SMTP_SECURE || "").trim().toLowerCase();
+    const secure =
+      secureEnv !== "" ? secureEnv === "true" : port === 465;
 
+    const sendWithConfig = async (targetPort: number, targetSecure: boolean) => {
       const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port,
-        secure,
+        host: smtpHost,
+        port: targetPort,
+        secure: targetSecure,
+        ...(targetPort === 587 && !targetSecure ? { requireTLS: true } : {}),
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
+        tls: {
+          servername: smtpHost,
+        },
         auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
+          user: smtpUser,
+          pass: smtpPass,
         },
       });
 
@@ -142,15 +159,78 @@ async function dispatchEmail(params: {
         html: params.html,
         replyTo: params.replyTo,
       });
+    };
 
-      return { sent: true, provider: "smtp", recipients: uniqueTo };
+    try {
+      await sendWithConfig(port, secure);
+      return {
+        sent: true,
+        provider: "smtp",
+        recipients: uniqueTo,
+        meta: { host: smtpHost, port, secure, fallbackUsed: false },
+      };
     } catch (err) {
+      const errObj = err as {
+        code?: string;
+        responseCode?: number;
+        message?: string;
+      };
+      const isAuthError =
+        errObj?.code === "EAUTH" || errObj?.responseCode === 535;
+
+      // Repli automatique 465 SSL -> 587 STARTTLS si erreur réseau/TLS (hors mauvais mot de passe)
+      if (!isAuthError && port === 465) {
+        try {
+          await sendWithConfig(587, false);
+          return {
+            sent: true,
+            provider: "smtp",
+            recipients: uniqueTo,
+            meta: {
+              host: smtpHost,
+              port: 587,
+              secure: false,
+              fallbackUsed: true,
+            },
+          };
+        } catch (fallbackErr) {
+          const fb = fallbackErr as {
+            code?: string;
+            responseCode?: number;
+            message?: string;
+          };
+          console.error("[mailer] Erreur SMTP (465 & repli 587):", err, fallbackErr);
+          const detail = [
+            fb?.code ? `[${fb.code}]` : null,
+            fb?.responseCode ? `(${fb.responseCode})` : null,
+            fb?.message || errObj?.message || "Erreur SMTP",
+          ]
+            .filter(Boolean)
+            .join(" ");
+          return {
+            sent: false,
+            provider: "smtp",
+            recipients: uniqueTo,
+            error: detail,
+            meta: { host: smtpHost, port: 587, secure: false, fallbackUsed: true },
+          };
+        }
+      }
+
       console.error("[mailer] Erreur SMTP:", err);
+      const detail = [
+        errObj?.code ? `[${errObj.code}]` : null,
+        errObj?.responseCode ? `(${errObj.responseCode})` : null,
+        errObj?.message || "Erreur SMTP",
+      ]
+        .filter(Boolean)
+        .join(" ");
       return {
         sent: false,
         provider: "smtp",
         recipients: uniqueTo,
-        error: err instanceof Error ? err.message : "Erreur SMTP",
+        error: detail,
+        meta: { host: smtpHost, port, secure, fallbackUsed: false },
       };
     }
   }
@@ -343,6 +423,41 @@ export async function sendStatusUpdateEmail(params: {
   return dispatchEmail({
     to: [params.customerEmail, followUp],
     subject: interpolate(template.subject, vars),
+    html,
+    replyTo: followUp,
+  });
+}
+
+export async function sendTestEmail(
+  toEmail: string,
+  settings: SiteSettings
+): Promise<EmailSendResult> {
+  const followUp = normalizeFollowUpEmail(
+    process.env.EMAIL_FOLLOW_UP || settings.emailFollowUp
+  );
+  const target = toEmail.trim() || followUp;
+
+  const html = wrapBrandedHtml({
+    brandName: settings.brandName,
+    primaryColor: settings.colors.primary,
+    accentColor: settings.colors.accent,
+    heading: "Test d'envoi SMTP réussi",
+    intro:
+      "Cet e-mail de diagnostic confirme que votre serveur de messagerie est correctement connecté à la boutique SenServices Technology POS.",
+    bodyHtml: `
+      <div style="background:#F4F6FA;border-radius:10px;padding:14px;font-size:13px;line-height:1.6;">
+        <div><strong>Destinataire :</strong> ${escapeHtml(target)}</div>
+        <div><strong>Date (UTC) :</strong> ${escapeHtml(new Date().toISOString())}</div>
+        <div><strong>Adresse de suivi :</strong> ${escapeHtml(followUp)}</div>
+      </div>
+    `,
+    footer:
+      "SenServices Technology — Test technique automatique depuis le back-office /admin.",
+  });
+
+  return dispatchEmail({
+    to: [target],
+    subject: "Test SMTP — SenServices Technology POS",
     html,
     replyTo: followUp,
   });

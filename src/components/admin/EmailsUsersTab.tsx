@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Save, UserPlus, CheckCircle2, AlertCircle, Upload, Smartphone } from "lucide-react";
+import { Save, UserPlus, CheckCircle2, AlertCircle, Upload, Smartphone, Send } from "lucide-react";
+import { getFirebaseAuth } from "@/lib/firebase/client";
 import {
   fetchAllAdminUsers,
   saveSettings,
@@ -47,6 +48,67 @@ export function EmailsTab({
   const [saving, setSaving] = useState(false);
   const [uploadingQr, setUploadingQr] = useState<"wave" | "om" | null>(null);
   const [status, setStatus] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [testResult, setTestResult] = useState<{
+    type: "ok" | "err";
+    msg: string;
+  } | null>(null);
+
+  const handleTestEmail = async () => {
+    setTestingEmail(true);
+    setTestResult(null);
+    try {
+      const auth = getFirebaseAuth();
+      const user = auth?.currentUser;
+      if (!user) {
+        throw new Error("Session administrateur requise pour tester l'envoi SMTP.");
+      }
+      const token = await user.getIdToken();
+      const res = await fetch("/api/admin/test-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ to: draft.emailFollowUp }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        email?: {
+          sent?: boolean;
+          provider?: string;
+          error?: string;
+          meta?: {
+            host?: string;
+            port?: number;
+            secure?: boolean;
+            fallbackUsed?: boolean;
+          };
+        };
+      };
+      const meta = data.email?.meta;
+      const metaLabel = meta?.host
+        ? ` (${meta.host}:${meta.port}${meta.fallbackUsed ? " via repli STARTTLS" : ""})`
+        : "";
+      if (!res.ok || !data.ok) {
+        throw new Error(
+          `${data.email?.error || data.error || "Échec d'envoi SMTP."}${metaLabel}`
+        );
+      }
+      setTestResult({
+        type: "ok",
+        msg: `E-mail de test envoyé à ${draft.emailFollowUp} via ${data.email?.provider?.toUpperCase() || "SMTP"}${metaLabel}. Vérifiez votre boîte de réception ainsi que le dossier Spam / Courrier indésirable.`,
+      });
+    } catch (err) {
+      setTestResult({
+        type: "err",
+        msg: err instanceof Error ? err.message : "Erreur lors du test SMTP.",
+      });
+    } finally {
+      setTestingEmail(false);
+    }
+  };
 
   const paymentDraft: PaymentConfig = {
     ...EMPTY_PAYMENT_CONFIG,
@@ -146,16 +208,43 @@ export function EmailsTab({
         <h3 className="text-base font-extrabold text-[var(--color-primary)]">
           Adresse de suivi central
         </h3>
-        <label className="block space-y-1 text-xs font-semibold text-slate-700 max-w-md">
-          <span>E-mail de réception (commandes, devis, alertes &amp; copies client)</span>
-          <input
-            type="email"
-            disabled={!canEdit}
-            value={draft.emailFollowUp}
-            onChange={(e) => setDraft({ ...draft, emailFollowUp: e.target.value })}
-            className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm"
-          />
-        </label>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="block space-y-1 text-xs font-semibold text-slate-700 flex-1 min-w-[240px] max-w-md">
+            <span>E-mail de réception (commandes, devis, alertes &amp; copies client)</span>
+            <input
+              type="email"
+              disabled={!canEdit}
+              value={draft.emailFollowUp}
+              onChange={(e) => setDraft({ ...draft, emailFollowUp: e.target.value })}
+              className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => void handleTestEmail()}
+            disabled={testingEmail}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-secondary)] hover:opacity-95 disabled:opacity-60 text-white text-xs font-bold px-4 h-10 cursor-pointer shrink-0"
+          >
+            <Send className="h-3.5 w-3.5" />
+            {testingEmail ? "Test en cours..." : "Envoyer un e-mail de test"}
+          </button>
+        </div>
+        {testResult && (
+          <div
+            className={`rounded-xl p-3 text-xs font-medium flex items-start gap-2 ${
+              testResult.type === "ok"
+                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                : "bg-red-50 text-red-700 border border-red-200"
+            }`}
+          >
+            {testResult.type === "ok" ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            )}
+            <span className="break-words">{testResult.msg}</span>
+          </div>
+        )}
         <p className="text-xs text-slate-500">
           Les variables disponibles dans les modèles : <code>{"{{orderNumber}}"}</code>,{" "}
           <code>{"{{quoteNumber}}"}</code>, <code>{"{{docNumber}}"}</code>,{" "}
