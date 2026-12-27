@@ -9,7 +9,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_PACKS,
@@ -17,11 +16,9 @@ import {
   DEFAULT_SETTINGS,
 } from "@/lib/data/seed-data";
 import {
-  fetchPublicCatalog,
   loadCatalogCache,
   saveCatalogCache,
-} from "@/lib/data/store";
-import { getFirebaseDb, initFirebaseAnalytics } from "@/lib/firebase/client";
+} from "@/lib/data/catalog-cache";
 import type {
   CartItem,
   Category,
@@ -69,7 +66,11 @@ function applyThemeColors(settings: SiteSettings, isDark: boolean) {
   const root = document.documentElement;
   root.style.setProperty("--color-primary", settings.colors.primary || "#0F2B5B");
   root.style.setProperty("--color-secondary", settings.colors.secondary || "#0077FF");
-  root.style.setProperty("--color-accent", settings.colors.accent || "#F97316");
+  // Normalise l'ancien orange par défaut #F97316 (contraste 2.8:1) vers #C2410C (WCAG AA 5.37:1)
+  const rawAccent = settings.colors.accent || "#C2410C";
+  const accessibleAccent =
+    rawAccent.toLowerCase() === "#f97316" ? "#C2410C" : rawAccent;
+  root.style.setProperty("--color-accent", accessibleAccent);
   if (isDark) {
     root.style.setProperty("--color-bg", "#0B1220");
     root.style.setProperty("--color-surface", "#111B2E");
@@ -145,6 +146,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const refreshCatalog = useCallback(async () => {
     try {
+      const { fetchPublicCatalog } = await import("@/lib/data/store");
       const bundle = await fetchPublicCatalog();
       setSettings(bundle.settings);
       setCategories([...bundle.categories].sort((a, b) => a.order - b.order));
@@ -201,15 +203,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
 
-    // Chargement Firestore + Analytics
-    void refreshCatalog();
-    void initFirebaseAnalytics();
-
-    // Écoute temps réel sur settings/global (couleurs, logo, slides, remises)
+    // Chargement différé de Firebase SDK (hors chemin critique LCP / TBT sur pages publiques)
+    let cancelled = false;
     let unsubSettings: (() => void) | undefined;
-    const db = getFirebaseDb();
-    if (db) {
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+    let idleHandle: number | undefined;
+
+    const startFirebaseSync = async () => {
+      if (cancelled) return;
+      void refreshCatalog();
       try {
+        const [{ getFirebaseDb, initFirebaseAnalytics }, { doc, onSnapshot }] =
+          await Promise.all([
+            import("@/lib/firebase/client"),
+            import("firebase/firestore"),
+          ]);
+        if (cancelled) return;
+        void initFirebaseAnalytics();
+        const db = getFirebaseDb();
+        if (!db) return;
         unsubSettings = onSnapshot(
           doc(db, "settings", "global"),
           (snap) => {
@@ -234,11 +246,41 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // ignore
       }
+    };
+
+    const isAdminRoute =
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/admin");
+
+    if (isAdminRoute) {
+      void startFirebaseSync();
+    } else if (
+      typeof window !== "undefined" &&
+      "requestIdleCallback" in window
+    ) {
+      idleHandle = (
+        window as Window & {
+          requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback(() => void startFirebaseSync(), { timeout: 2000 });
+    } else {
+      idleTimer = setTimeout(() => void startFirebaseSync(), 1500);
     }
 
     return () => {
+      cancelled = true;
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
+      if (idleTimer) clearTimeout(idleTimer);
+      if (
+        idleHandle !== undefined &&
+        typeof window !== "undefined" &&
+        "cancelIdleCallback" in window
+      ) {
+        (
+          window as Window & { cancelIdleCallback: (id: number) => void }
+        ).cancelIdleCallback(idleHandle);
+      }
       if (unsubSettings) unsubSettings();
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };

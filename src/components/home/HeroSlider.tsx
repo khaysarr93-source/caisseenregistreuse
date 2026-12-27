@@ -132,20 +132,24 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 z-20 flex items-center gap-0.5">
             {activeSlides.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
                 aria-label={`Aller au slide ${i + 1}`}
                 onClick={() => setIndex(i)}
-                className={cn(
-                  "h-2 rounded-full transition-all cursor-pointer",
-                  i === index
-                    ? "w-7 bg-[var(--color-accent)]"
-                    : "w-2 bg-white/55 hover:bg-white/85"
-                )}
-              />
+                className="h-11 min-w-[44px] flex items-center justify-center cursor-pointer group/dot"
+              >
+                <span
+                  className={cn(
+                    "block h-2 rounded-full transition-all",
+                    i === index
+                      ? "w-7 bg-[var(--color-accent)]"
+                      : "w-2.5 bg-white/65 group-hover/dot:bg-white"
+                  )}
+                />
+              </button>
             ))}
           </div>
         </>

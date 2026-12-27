@@ -60,7 +60,7 @@ export function ProductCard({ product }: { product: Product }) {
             onClick={() => setQuickViewOpen(true)}
             aria-label={`Aperçu rapide de ${product.title}`}
             title="Aperçu rapide"
-            className="absolute top-2 right-2 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-[var(--color-secondary)] shadow-xs flex items-center justify-center transition opacity-95 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+            className="absolute top-2 right-2 h-10 w-10 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-[var(--color-secondary)] shadow-xs flex items-center justify-center transition opacity-95 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
           >
             <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
@@ -97,7 +97,7 @@ export function ProductCard({ product }: { product: Product }) {
               type="button"
               onClick={() => handleAdd(1)}
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 rounded-xl h-9 w-9 sm:h-11 sm:w-auto sm:px-3 min-w-[36px] sm:min-w-[44px] text-xs font-bold transition cursor-pointer shrink-0",
+                "inline-flex items-center justify-center gap-1.5 rounded-xl h-10 w-10 sm:h-11 sm:w-auto sm:px-3 min-w-[40px] sm:min-w-[44px] text-xs font-bold transition cursor-pointer shrink-0",
                 added
                   ? "bg-emerald-600 text-white"
                   : "bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white"

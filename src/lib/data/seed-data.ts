@@ -57,7 +57,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   colors: {
     primary: "#0F2B5B",
     secondary: "#0077FF",
-    accent: "#F97316",
+    accent: "#C2410C",
     background: "#F4F6FA",
     surface: "#FFFFFF",
   },

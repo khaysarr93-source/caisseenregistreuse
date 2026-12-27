@@ -7,8 +7,7 @@ import {
   type Firestore,
 } from "firebase/firestore";
 import { getAuth, type Auth } from "firebase/auth";
-import { getStorage, type FirebaseStorage } from "firebase/storage";
-import { getAnalytics, isSupported, type Analytics } from "firebase/analytics";
+import type { Analytics } from "firebase/analytics";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -27,7 +26,6 @@ export const isFirebaseClientConfigured = Boolean(
 let cachedApp: FirebaseApp | null = null;
 let cachedDb: Firestore | null = null;
 let cachedAuth: Auth | null = null;
-let cachedStorage: FirebaseStorage | null = null;
 let cachedAnalytics: Analytics | null = null;
 
 export function getFirebaseApp(): FirebaseApp | null {
@@ -66,20 +64,13 @@ export function getFirebaseAuth(): Auth | null {
   return cachedAuth;
 }
 
-export function getFirebaseStorage(): FirebaseStorage | null {
-  const app = getFirebaseApp();
-  if (!app) return null;
-  if (cachedStorage) return cachedStorage;
-  cachedStorage = getStorage(app);
-  return cachedStorage;
-}
-
 export async function initFirebaseAnalytics(): Promise<Analytics | null> {
   if (typeof window === "undefined") return null;
   const app = getFirebaseApp();
   if (!app || !firebaseConfig.measurementId) return null;
   if (cachedAnalytics) return cachedAnalytics;
   try {
+    const { getAnalytics, isSupported } = await import("firebase/analytics");
     const supported = await isSupported();
     if (supported) {
       cachedAnalytics = getAnalytics(app);

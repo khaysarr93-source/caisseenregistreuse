@@ -4,7 +4,7 @@
 :root {
   --color-primary: #0f2b5b;
   --color-secondary: #0077ff;
-  --color-accent: #f97316;
+  --color-accent: #c2410c;
   --color-bg: #f4f6fa;
   --color-surface: #ffffff;
 }
@@ -127,6 +127,9 @@ html.dark .text-slate-400:not(.keep-light):not(.keep-light *) {
 }
 html.dark .text-\[var\(--color-primary\)\]:not(.keep-light):not(.keep-light *) {
   color: #dbeafe;
+}
+html.dark .text-\[var\(--color-accent\)\]:not(.keep-light):not(.keep-light *) {
+  color: #fb923c;
 }
 html.dark .hover\:text-\[var\(--color-primary\)\]:hover:not(.keep-light) {
   color: #ffffff;
