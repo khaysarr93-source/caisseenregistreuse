@@ -71,6 +71,9 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           <img
             src={s.imageUrl}
             alt={s.title}
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding="async"
+            fetchPriority={i === 0 ? "high" : "low"}
             className="w-full h-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0F2B5B]/95 via-[#0F2B5B]/75 to-[#0F2B5B]/25" />
