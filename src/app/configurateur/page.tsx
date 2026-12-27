@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
   FileDown,
   Mail,
   MessageCircle,
@@ -782,9 +783,9 @@ function ConfigurateurContent() {
 
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                Logiciel de caisse (Suite Fox, Odoo ou Sage)
+                Logiciel de caisse (Suite Fox : FoxGescom, FoxPressing, FoxLavage • Odoo • Sage)
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {softwares.map((sw) => {
                   const selected = softwareId === sw.id;
                   return (
@@ -832,6 +833,12 @@ function ConfigurateurContent() {
                       <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
                         <span className="text-sm font-extrabold text-[var(--color-accent)]">
                           {formatXof(sw.priceXof)}
+                          {sw.priceSuffix ? (
+                            <span className="text-[11px] font-semibold text-slate-500">
+                              {" "}
+                              {sw.priceSuffix}
+                            </span>
+                          ) : null}
                         </span>
                         <button
                           type="button"
@@ -1073,20 +1080,69 @@ function ConfigurateurContent() {
                   ))}
                 </ul>
               )}
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              {infoSoftware.pricingTiers && infoSoftware.pricingTiers.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-slate-100">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Formules officielles
+                  </div>
+                  <div className="space-y-1.5">
+                    {infoSoftware.pricingTiers.map((tier) => (
+                      <div
+                        key={tier.name}
+                        className={cn(
+                          "rounded-xl border p-2.5 text-xs",
+                          tier.highlight
+                            ? "border-[var(--color-secondary)] bg-[var(--color-secondary)]/5"
+                            : "border-slate-200 bg-white"
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2 font-bold text-slate-900">
+                          <span>{tier.name}</span>
+                          <span className="text-[var(--color-accent)]">
+                            {tier.priceLabel}
+                          </span>
+                        </div>
+                        <p className="text-slate-600 mt-0.5 leading-snug">
+                          {tier.summary}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
                 <span className="text-lg font-extrabold text-[var(--color-accent)]">
                   {formatXof(infoSoftware.priceXof)}
+                  {infoSoftware.priceSuffix ? (
+                    <span className="text-xs font-semibold text-slate-500">
+                      {" "}
+                      {infoSoftware.priceSuffix}
+                    </span>
+                  ) : null}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSoftwareId(infoSoftware.id);
-                    setInfoSoftware(null);
-                  }}
-                  className="h-11 px-5 rounded-xl bg-[var(--color-secondary)] text-white text-xs sm:text-sm font-bold cursor-pointer"
-                >
-                  Choisir ce logiciel
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {infoSoftware.officialUrl && (
+                    <a
+                      href={infoSoftware.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="h-11 px-4 rounded-xl border border-[var(--color-secondary)]/40 bg-[var(--color-secondary)]/5 text-[var(--color-secondary)] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 hover:bg-[var(--color-secondary)]/10 transition"
+                    >
+                      Site officiel
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSoftwareId(infoSoftware.id);
+                      setInfoSoftware(null);
+                    }}
+                    className="h-11 px-5 rounded-xl bg-[var(--color-secondary)] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                  >
+                    Choisir ce logiciel
+                  </button>
+                </div>
               </div>
             </div>
           </div>

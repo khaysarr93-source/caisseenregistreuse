@@ -113,12 +113,20 @@ export interface Category {
   description?: string;
 }
 
+export interface PricingTier {
+  name: string;
+  priceLabel: string;
+  summary: string;
+  highlight?: boolean;
+}
+
 export interface Product {
   id: string;
   slug: string;
   title: string;
   categoryId: string;
   priceXof: number;
+  priceSuffix?: string;
   stock: number;
   images: string[];
   specs: Record<string, string>;
@@ -127,6 +135,8 @@ export interface Product {
   shortDescription: string;
   longDescription?: string;
   features?: string[];
+  officialUrl?: string;
+  pricingTiers?: PricingTier[];
   configuratorType?: ConfiguratorType;
   isActive: boolean;
   featured?: boolean;

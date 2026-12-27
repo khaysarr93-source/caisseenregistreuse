@@ -29,7 +29,7 @@ import type {
   UserRole,
 } from "@/types/pos";
 
-const LOCAL_CACHE_KEY = "senservices_pos_catalog_v1";
+const LOCAL_CACHE_KEY = "senservices_pos_catalog_v2";
 
 export interface CatalogBundle {
   settings: SiteSettings;
@@ -241,16 +241,60 @@ export async function syncDefaultProductImages(
       patch.images = def.images;
     }
 
-    // Ajouter les descriptions détaillées / fonctionnalités par défaut si absentes
+    // Ajouter les descriptions détaillées / fonctionnalités / liens officiels / tarifs par défaut si absents
     if (!existing.longDescription && def.longDescription) {
       patch.longDescription = def.longDescription;
     }
     if ((!existing.features || existing.features.length === 0) && def.features?.length) {
       patch.features = def.features;
     }
+    if (!existing.officialUrl && def.officialUrl) {
+      patch.officialUrl = def.officialUrl;
+    }
+    if (!existing.priceSuffix && def.priceSuffix) {
+      patch.priceSuffix = def.priceSuffix;
+    }
+    if ((!existing.pricingTiers || existing.pricingTiers.length === 0) && def.pricingTiers?.length) {
+      patch.pricingTiers = def.pricingTiers;
+    }
 
     if (Object.keys(patch).length > 0) {
       batch.update(doc(db, "products", def.id), patch);
+      updatedImages++;
+    }
+  }
+
+  // Désactiver l'ancienne fiche générique Suite Fox (remplacée par FoxGescom, FoxPressing & FoxLavage)
+  const legacyFox = currentMap.get("prod-sw-suite-fox");
+  if (legacyFox?.isActive) {
+    batch.update(doc(db, "products", "prod-sw-suite-fox"), { isActive: false });
+    updatedImages++;
+  }
+
+  // Synchroniser les packs par défaut (ex. pack-lavage) et migrer les références à prod-sw-suite-fox
+  const packsSnap = await getDocs(collection(db, "packs"));
+  const existingPacks = new Map<string, Pack>();
+  for (const snap of packsSnap.docs) {
+    existingPacks.set(snap.id, { id: snap.id, ...(snap.data() as Omit<Pack, "id">) });
+  }
+
+  const defaultPackIds = new Set(DEFAULT_PACKS.map((p) => p.id));
+  for (const defPack of DEFAULT_PACKS) {
+    const existingPack = existingPacks.get(defPack.id);
+    if (!existingPack) {
+      batch.set(doc(db, "packs", defPack.id), defPack);
+      added++;
+      continue;
+    }
+    if (existingPack.softwareId === "prod-sw-suite-fox") {
+      batch.update(doc(db, "packs", defPack.id), { softwareId: defPack.softwareId });
+      updatedImages++;
+    }
+  }
+
+  for (const [packId, existingPack] of existingPacks.entries()) {
+    if (!defaultPackIds.has(packId) && existingPack.softwareId === "prod-sw-suite-fox") {
+      batch.update(doc(db, "packs", packId), { softwareId: "prod-sw-fox-gescom" });
       updatedImages++;
     }
   }

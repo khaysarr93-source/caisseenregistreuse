@@ -125,9 +125,8 @@ export function calculateConfiguratorPricing(params: {
   if (params.softwareId) {
     const sw = productMap.get(params.softwareId);
     if (sw) {
-      const qty = Math.max(1, terminalCount || 1);
-      // Suite Fox / Odoo / Sage : licence de base + 50% par poste additionnel pour rester juste en multi-caisses
-      const effectiveQty = qty > 1 && sw.id === "prod-sw-suite-fox" ? qty : 1;
+      // Les forfaits SaaS Suite Fox (FoxGescom, FoxPressing, FoxLavage) incluent déjà multi-postes / multi-utilisateurs
+      const effectiveQty = 1;
       const lineTotal = sw.priceXof * effectiveQty;
       softwareServicesSubtotalXof += lineTotal;
       lines.push({

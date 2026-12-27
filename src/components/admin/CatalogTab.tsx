@@ -140,11 +140,18 @@ export function CatalogTab({
         if (row.key.trim()) specsObj[row.key.trim()] = row.value.trim();
       }
       const cleanImages = editingProd.images.map((u) => u.trim()).filter(Boolean);
+      const trimmedOfficialUrl = editingProd.officialUrl?.trim();
+      const trimmedPriceSuffix = editingProd.priceSuffix?.trim();
+      const { officialUrl: _oldUrl, priceSuffix: _oldSuffix, ...restProd } = editingProd;
+      void _oldUrl;
+      void _oldSuffix;
       const clean: Product = {
-        ...editingProd,
+        ...restProd,
         slug: editingProd.slug.trim() || slugify(editingProd.title),
         images: cleanImages.length ? cleanImages : ["/images/products/prod-terminal.webp"],
         specs: specsObj,
+        ...(trimmedOfficialUrl ? { officialUrl: trimmedOfficialUrl } : {}),
+        ...(trimmedPriceSuffix ? { priceSuffix: trimmedPriceSuffix } : {}),
       };
       const docBytes = estimateJsonBytes(clean);
       if (docBytes > FIRESTORE_DOC_SAFE_LIMIT_BYTES) {
@@ -504,6 +511,30 @@ export function CatalogTab({
                       .split(",")
                       .map((s) => s.trim())
                       .filter(Boolean),
+                  })
+                }
+                className="h-10 px-3 rounded-lg border border-slate-200"
+              />
+              <input
+                type="url"
+                placeholder="Site officiel (ex: https://foxgescom.senservicestechnology.online)"
+                value={editingProd.officialUrl || ""}
+                onChange={(e) =>
+                  setEditingProd({
+                    ...editingProd,
+                    officialUrl: e.target.value,
+                  })
+                }
+                className="h-10 px-3 rounded-lg border border-slate-200"
+              />
+              <input
+                type="text"
+                placeholder="Suffixe prix (ex: / mois)"
+                value={editingProd.priceSuffix || ""}
+                onChange={(e) =>
+                  setEditingProd({
+                    ...editingProd,
+                    priceSuffix: e.target.value,
                   })
                 }
                 className="h-10 px-3 rounded-lg border border-slate-200"

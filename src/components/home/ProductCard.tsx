@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart, Check, Eye, X, ArrowRight } from "lucide-react";
+import { ShoppingCart, Check, Eye, X, ArrowRight, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import type { Product } from "@/types/pos";
 import { useStore } from "@/context/StoreContext";
@@ -79,6 +79,12 @@ export function ProductCard({ product }: { product: Product }) {
             <div>
               <div className="text-base sm:text-lg font-extrabold text-[var(--color-accent)] leading-tight">
                 {formatXof(product.priceXof)}
+                {product.priceSuffix ? (
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    {" "}
+                    {product.priceSuffix}
+                  </span>
+                ) : null}
               </div>
               <div className="text-[11px] text-emerald-600 font-medium">
                 {product.stock > 0 ? "En stock" : "Sur commande"}
@@ -150,9 +156,15 @@ export function ProductCard({ product }: { product: Product }) {
                 </button>
               </div>
 
-              <div className="flex items-baseline gap-2.5">
+              <div className="flex items-baseline gap-2.5 flex-wrap">
                 <span className="text-2xl font-extrabold text-[var(--color-accent)]">
                   {formatXof(product.priceXof)}
+                  {product.priceSuffix ? (
+                    <span className="text-xs font-semibold text-slate-500">
+                      {" "}
+                      {product.priceSuffix}
+                    </span>
+                  ) : null}
                 </span>
                 <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                   {product.stock > 0 ? `${product.stock} en stock` : "Sur commande"}
@@ -214,14 +226,27 @@ export function ProductCard({ product }: { product: Product }) {
                 </button>
               </div>
 
-              <Link
-                href={`/produit/${product.slug}`}
-                onClick={() => setQuickViewOpen(false)}
-                className="text-xs font-bold text-[var(--color-secondary)] hover:underline inline-flex items-center justify-center gap-1"
-              >
-                Voir la fiche complète
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <Link
+                  href={`/produit/${product.slug}`}
+                  onClick={() => setQuickViewOpen(false)}
+                  className="text-xs font-bold text-[var(--color-secondary)] hover:underline inline-flex items-center justify-center gap-1"
+                >
+                  Voir la fiche complète
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                {product.officialUrl && (
+                  <a
+                    href={product.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-bold text-slate-700 hover:text-[var(--color-secondary)] hover:underline inline-flex items-center justify-center gap-1"
+                  >
+                    Site officiel
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>

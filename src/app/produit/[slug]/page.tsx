@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  ExternalLink,
   MessageCircle,
   ShieldCheck,
   ShoppingCart,
@@ -149,10 +150,15 @@ export default function ProductDetailPage() {
             {product.shortDescription}
           </p>
 
-          <div className="mt-5 flex items-baseline gap-3">
+          <div className="mt-5 flex items-baseline gap-2 flex-wrap">
             <span className="text-3xl font-extrabold text-[var(--color-accent)]">
               {formatXof(product.priceXof)}
             </span>
+            {product.priceSuffix && (
+              <span className="text-sm font-bold text-slate-500">
+                {product.priceSuffix}
+              </span>
+            )}
             <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
               {product.stock > 0 ? `${product.stock} en stock` : "Sur commande"}
             </span>
@@ -226,6 +232,17 @@ export default function ProductDetailPage() {
                 ? "Configurer avec ce logiciel"
                 : "Inclure dans un pack"}
             </Link>
+            {product.officialUrl && (
+              <a
+                href={product.officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sm:col-span-2 inline-flex items-center justify-center gap-2 rounded-xl h-11 px-4 border border-[var(--color-secondary)]/40 bg-[var(--color-secondary)]/5 text-[var(--color-secondary)] text-xs sm:text-sm font-bold hover:bg-[var(--color-secondary)]/10 transition"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Visiter le site officiel
+              </a>
+            )}
           </div>
 
           {product.compatibilities && product.compatibilities.length > 0 && (
@@ -300,6 +317,57 @@ export default function ProductDetailPage() {
                   <span className="leading-snug">{feat}</span>
                 </div>
               ))}
+            </div>
+          )}
+
+          {product.pricingTiers && product.pricingTiers.length > 0 && (
+            <div className="pt-4 border-t border-slate-100 space-y-3">
+              <h3 className="text-base sm:text-lg font-extrabold text-[var(--color-primary)]">
+                Formules &amp; tarifs officiels
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {product.pricingTiers.map((tier) => (
+                  <div
+                    key={tier.name}
+                    className={cn(
+                      "rounded-2xl border p-4 flex flex-col gap-2 bg-white",
+                      tier.highlight
+                        ? "border-[var(--color-secondary)] ring-1 ring-[var(--color-secondary)]/20 bg-[var(--color-secondary)]/[0.02]"
+                        : "border-slate-200"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-[var(--color-primary)]">
+                        {tier.name}
+                      </span>
+                      {tier.highlight && (
+                        <span className="rounded-full bg-[var(--color-secondary)] text-white text-[10px] font-bold px-2 py-0.5 shrink-0">
+                          Recommandé
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-base font-extrabold text-[var(--color-accent)]">
+                      {tier.priceLabel}
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {tier.summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              {product.officialUrl && (
+                <div>
+                  <a
+                    href={product.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[var(--color-secondary)] hover:underline"
+                  >
+                    Consulter tous les détails sur le site officiel
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
+              )}
             </div>
           )}
         </section>

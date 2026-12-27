@@ -631,35 +631,173 @@ export const DEFAULT_PRODUCTS: Product[] = [
     isActive: true,
   },
 
-  // Logiciels
+  // Logiciels — Suite Fox (SenServices Technology)
   {
-    id: "prod-sw-suite-fox",
-    slug: "logiciel-suite-fox-caisse-stock",
-    title: "Suite Fox — Licence Point de Vente & Stock",
+    id: "prod-sw-fox-gescom",
+    slug: "suite-fox-foxgescom-erp-caisse",
+    title: "FoxGescom (Suite Fox) — Gestion Commerciale, POS & ERP",
     categoryId: "cat-logiciels",
-    priceXof: 95000,
+    priceXof: 15000,
+    priceSuffix: "/ mois",
     stock: 99,
+    officialUrl: "https://foxgescom.senservicestechnology.online",
     images: ["/images/products/prod-software.webp"],
     specs: {
-      Édition: "Licence annuelle / mono ou multi-postes",
-      Modules: "Encaissement, Stock, Fournisseurs, Fidélité, Rapports",
-      Métiers: "Commerce, Supérette, Pressing, Salon, Snack",
-      Support: "Mises à jour & assistance locale incluse",
+      Gamme: "Suite Fox (The Fox ERP) — SenServices Technology",
+      "Tarifs officiels": "Essai gratuit 15j • Basic : 15 000 FCFA/mois • Illimité : 30 000 FCFA/mois",
+      Modules: "Commercial, POS 80 mm, Stocks, SYSCOHADA, Trésorerie, RH & IA",
+      Déploiement: "PWA Mobile & Hors-Ligne • Multi-caisses & Multi-entrepôts",
+      "Site officiel": "foxgescom.senservicestechnology.online",
     },
-    compatibilities: ["universal", "windows"],
+    compatibilities: ["universal", "windows", "android"],
     badge: "Populaire",
     shortDescription:
-      "Logiciel intuitif en français plébiscité par les commerçants sénégalais pour sa simplicité.",
+      "Suite logicielle tout-en-un pour PME et commerces : caisse POS tactile 80 mm, stocks, comptabilité SYSCOHADA et mode PWA hors-ligne.",
     longDescription:
-      "Suite Fox est un logiciel de caisse et de gestion conçu pour simplifier le quotidien des commerces, supérettes, snacks, pressings et salons au Sénégal. Il vous permet d'encaisser rapidement au code-barres ou en mode tactile, de suivre votre stock en temps réel, de contrôler chaque caissier et de connaître exactement votre chiffre d'affaires et vos bénéfices — même sans connexion Internet.",
+      "FoxGescom (The Fox ERP), développé par SenServices Technology au sein de la Suite Fox, est la suite logicielle tout-en-un conçue pour les commerces, supérettes, snacks et PME. Elle réunit gestion commerciale, point de vente (POS) tactile 80 mm, stocks multi-entrepôts, comptabilité SYSCOHADA, trésorerie Mobile Money (Wave, Orange Money), ressources humaines et tableaux de bord IA — avec mode PWA mobile et hors-ligne.",
     features: [
-      "Encaissement ultra-rapide tactile ou lecteur code-barres (tickets 58 / 80 mm)",
-      "Gestion de stock temps réel avec alertes automatiques de rupture",
-      "Suivi des ventes par caissier, remise, crédit client et rapport de clôture Z",
-      "Gestion des fournisseurs, achats, marges bénéficiaires et inventaires",
-      "Paiements multi-modes intégrés (Wave, Orange Money, Espèces, Virement)",
-      "Fonctionnement 100 % hors-ligne — zéro interruption en cas de coupure réseau",
-      "Interface 100 % en français, prise en main rapide et support local 6j/7",
+      "Point de Vente (POS) tactile ultra-rapide, tickets thermiques 80 mm et gestion des retours",
+      "Commercial & Ventes : devis, commandes, factures et TVA 18 % en quelques clics",
+      "Comptabilité SYSCOHADA : bilan, compte de résultat, plan comptable OHADA et écritures automatisées",
+      "Stocks & Inventaires multi-entrepôts avec alertes de rupture et valorisation CMP / FIFO",
+      "Trésorerie & Rapprochement : banque, caisse, Mobile Money (Wave, Orange Money) et flux de liquidités",
+      "Tableau de bord & IA prédictive + Ressources Humaines & Paie légale (Plan Illimité)",
+      "Mode PWA Hors-Ligne & Mobile : encaissement continu même sans connexion Internet",
+    ],
+    pricingTiers: [
+      {
+        name: "Essai Gratuit",
+        priceLabel: "0 FCFA / 15 jours",
+        summary:
+          "Accès complet aux 14 modules, multi-utilisateurs, caisse POS & SYSCOHADA sans engagement.",
+      },
+      {
+        name: "Plan Basic",
+        priceLabel: "15 000 FCFA / mois",
+        highlight: true,
+        summary:
+          "Jusqu'à 5 utilisateurs • Ventes, POS & Achats, Comptabilité SYSCOHADA, Stock standard, Support prioritaire.",
+      },
+      {
+        name: "Plan Illimité",
+        priceLabel: "30 000 FCFA / mois",
+        summary:
+          "Utilisateurs illimités • RH & Paie intégrée, Projets illimités, Multi-entrepôts, API Access & Support dédié 24/7.",
+      },
+    ],
+    configuratorType: "software",
+    isActive: true,
+    featured: true,
+  },
+  {
+    id: "prod-sw-fox-pressing",
+    slug: "suite-fox-foxpressing-blanchisserie",
+    title: "FoxPressing (Suite Fox) — Gestion Pressing & Blanchisserie",
+    categoryId: "cat-logiciels",
+    priceXof: 15000,
+    priceSuffix: "/ mois",
+    stock: 99,
+    officialUrl: "https://foxpressing.senservicestechnology.online",
+    images: ["/images/products/prod-software.webp"],
+    specs: {
+      Gamme: "Suite Fox (FOX' PRESSING) — SenServices Technology",
+      "Tarifs officiels": "Gratuit (≤50 cmd/mois) • Pro : 15 000 FCFA/mois (150 000/an) • Entreprise : 30 000 FCFA/mois",
+      Modules: "Tickets QR Code, Alertes SMS/WhatsApp, Atelier Kanban, Caisse & Fidélité",
+      Déploiement: "PWA installable • Multi-utilisateurs & Multi-boutiques (jusqu'à 3)",
+      "Site officiel": "foxpressing.senservicestechnology.online",
+    },
+    compatibilities: ["universal", "windows", "android"],
+    badge: "Populaire",
+    shortDescription:
+      "Plateforme moderne pour pressings et blanchisseries : tickets thermiques QR code, alertes WhatsApp/SMS et suivi d'atelier.",
+    longDescription:
+      "FoxPressing (FOX' PRESSING), solution spécialisée de la Suite Fox développée par SenServices Technology, digitalise tout votre pressing ou blanchisserie : création de ticket en moins de 30 secondes avec QR code, suivi du linge en atelier sur tableau Kanban, alertes automatiques SMS/WhatsApp lorsque les habits sont prêts et suivi complet de caisse (Espèces, Wave, Orange Money).",
+    features: [
+      "Tickets thermiques rapides (< 30 sec) avec QR code unique pour chaque vêtement déposé",
+      "Alertes SMS & WhatsApp automatiques dès que le linge est lavé, repassé et prêt",
+      "Organisation d'atelier en tableau Kanban : Dépôt, Lavage, Repassage, Contrôle qualité, Prêt",
+      "Suivi de commande en ligne par QR code pour le client et retrait sécurisé au comptoir",
+      "Fidélité & répertoire client : historique, préférences de repassage et suivi des crédits",
+      "Comptabilité & caisse : Espèces, Wave, Orange Money, clôture quotidienne & exports PDF/Excel",
+      "Multi-utilisateurs avec rôles sécurisés et multi-boutiques jusqu'à 3 sites (Plan Entreprise)",
+    ],
+    pricingTiers: [
+      {
+        name: "Essai Gratuit",
+        priceLabel: "0 FCFA / mois",
+        summary:
+          "Jusqu'à 50 commandes/mois • 1 utilisateur, impression tickets de caisse, support e-mail.",
+      },
+      {
+        name: "Plan Pro",
+        priceLabel: "15 000 FCFA / mois",
+        highlight: true,
+        summary:
+          "Commandes illimitées • Jusqu'à 5 collaborateurs, Alertes SMS & WhatsApp, Stocks & fidélité, PDF/Excel (ou 150 000 FCFA/an, 2 mois offerts).",
+      },
+      {
+        name: "Plan Entreprise",
+        priceLabel: "30 000 FCFA / mois",
+        summary:
+          "Multi-boutiques jusqu'à 3 • Utilisateurs illimités, personnalisation tickets & logo, support 24/7 (ou 300 000 FCFA/an).",
+      },
+    ],
+    configuratorType: "software",
+    isActive: true,
+    featured: true,
+  },
+  {
+    id: "prod-sw-fox-lavage",
+    slug: "suite-fox-foxlavage-station-lavage",
+    title: "FoxLavage (Suite Fox) — Gestion Station de Lavage Auto",
+    categoryId: "cat-logiciels",
+    priceXof: 9900,
+    priceSuffix: "/ mois",
+    stock: 99,
+    officialUrl: "https://foxlavage.senservicestechnology.online",
+    images: ["/images/products/prod-software.webp"],
+    specs: {
+      Gamme: "Suite Fox (Fox'Wash) — SenServices Technology",
+      "Tarifs officiels": "Essai gratuit 15j • Pro : 9 900 FCFA/mois • Business : 24 900 FCFA/mois",
+      Modules: "POS 3 clics, Scan Plaque IA, Commissions laveurs, WhatsApp & Rapports",
+      Déploiement: "SaaS Cloud & PWA Mobile/Tablette • Multi-centres (Plan Business)",
+      "Site officiel": "foxlavage.senservicestechnology.online",
+    },
+    compatibilities: ["universal", "windows", "android"],
+    badge: "Nouveau",
+    shortDescription:
+      "Plateforme moderne de gestion de lavage auto (Fox'Wash) : POS 3 clics, scan de plaque IA, commissions laveurs et alertes WhatsApp.",
+    longDescription:
+      "FoxLavage (Fox'Wash), développé par SenServices Technology au sein de la Suite Fox, digitalise votre station de lavage automobile ou centre de detailing. Encaissez en 3 clics sur caisse, mobile ou tablette, scannez automatiquement les plaques d'immatriculation par IA caméra, calculez les commissions de vos laveurs et informez vos clients par WhatsApp dès que leur véhicule est prêt.",
+    features: [
+      "Point de Vente (POS) en 3 clics, compatible caisse, mobile et tablette",
+      "Scan de plaque d'immatriculation par IA via caméra pour identifier chaque véhicule",
+      "Gestion d'équipe : calcul automatique des commissions et plannings des laveurs",
+      "Notifications & marketing WhatsApp automatiques dès que le véhicule est prêt",
+      "Rapports avancés en temps réel : revenus, dépenses et performances des employés",
+      "Sécurité totale : plateforme SaaS (99,9 % de disponibilité), données cryptées et sauvegardées chaque jour",
+      "Gestion multi-centres et IA prédictive incluses dans le Plan Business",
+    ],
+    pricingTiers: [
+      {
+        name: "Essai Gratuit",
+        priceLabel: "0 FCFA / 15 jours",
+        summary:
+          "Accès complet 15 jours • Gestion basique, support e-mail, IA limitée.",
+      },
+      {
+        name: "Plan Pro",
+        priceLabel: "9 900 FCFA / mois",
+        highlight: true,
+        summary:
+          "Jusqu'à 10 employés • Gestion complète, Marketing WhatsApp, Rapports avancés & IA complète.",
+      },
+      {
+        name: "Plan Business",
+        priceLabel: "24 900 FCFA / mois",
+        summary:
+          "Employés illimités • Multi-centres, IA prédictive & avancée, Support prioritaire.",
+      },
     ],
     configuratorType: "software",
     isActive: true,
@@ -841,7 +979,7 @@ export const DEFAULT_PACKS: Pack[] = [
     sectorLabel: "Commerce / Supérette",
     title: "Pack Essentiel Supérette & Boutique",
     description:
-      "Tout pour encaisser vite au code-barres : caisse tactile 15,6\", imprimante 80 mm, tiroir-caisse, douchette 2D, lot de bobines et Suite Fox.",
+      "Tout pour encaisser vite au code-barres : caisse tactile 15,6\", imprimante 80 mm, tiroir-caisse, douchette 2D, lot de bobines et FoxGescom (Suite Fox).",
     imageUrl: "/images/hero-commerce.webp",
     items: [
       { productId: "prod-pos-simple-15", quantity: 1 },
@@ -850,7 +988,7 @@ export const DEFAULT_PACKS: Pack[] = [
       { productId: "prod-scanner-filaire", quantity: 1 },
       { productId: "prod-bobines-80", quantity: 1 },
     ],
-    softwareId: "prod-sw-suite-fox",
+    softwareId: "prod-sw-fox-gescom",
     serviceIds: ["prod-srv-install"],
     discountPercent: 5,
     featured: true,
@@ -862,7 +1000,7 @@ export const DEFAULT_PACKS: Pack[] = [
     sectorLabel: "Restaurant / Snack",
     title: "Pack Complet Restaurant & Snack",
     description:
-      "Double écran client, imprimante cuisine Ethernet 80 mm, tiroir renforcé, onduleur 1000 VA, Suite Fox et installation complète.",
+      "Double écran client, imprimante cuisine Ethernet 80 mm, tiroir renforcé, onduleur 1000 VA, FoxGescom (Suite Fox) et installation complète.",
     imageUrl: "/images/hero-restaurant.webp",
     items: [
       { productId: "prod-pos-double-15", quantity: 1 },
@@ -871,7 +1009,7 @@ export const DEFAULT_PACKS: Pack[] = [
       { productId: "prod-onduleur-1000", quantity: 1 },
       { productId: "prod-bobines-80", quantity: 1 },
     ],
-    softwareId: "prod-sw-suite-fox",
+    softwareId: "prod-sw-fox-gescom",
     serviceIds: ["prod-srv-install", "prod-srv-formation"],
     discountPercent: 6,
     featured: true,
@@ -904,7 +1042,7 @@ export const DEFAULT_PACKS: Pack[] = [
     sectorLabel: "Pressing / Lavage",
     title: "Pack Clé en Main Pressing",
     description:
-      "Gestion fluide des dépôts clients, tickets 80 mm résistants, étiquettes de marquage, tiroir-caisse et logiciel Suite Fox.",
+      "Gestion fluide des dépôts clients, tickets 80 mm résistants, étiquettes de marquage, tiroir-caisse et logiciel FoxPressing (Suite Fox).",
     imageUrl: "/images/hero-configurateur.webp",
     items: [
       { productId: "prod-pos-simple-15", quantity: 1 },
@@ -913,7 +1051,27 @@ export const DEFAULT_PACKS: Pack[] = [
       { productId: "prod-etiquettes", quantity: 1 },
       { productId: "prod-onduleur-650", quantity: 1 },
     ],
-    softwareId: "prod-sw-suite-fox",
+    softwareId: "prod-sw-fox-pressing",
+    serviceIds: ["prod-srv-install"],
+    discountPercent: 5,
+    featured: true,
+    isActive: true,
+  },
+  {
+    id: "pack-lavage",
+    sector: "pressing",
+    sectorLabel: "Pressing / Lavage",
+    title: "Pack Clé en Main Station de Lavage Auto",
+    description:
+      "Encaissement rapide en 3 clics et gestion de station : TPE Android imprimante intégrée, tiroir-caisse, bobines 58 mm, onduleur 650 VA et logiciel FoxLavage (Suite Fox).",
+    imageUrl: "/images/hero-commerce.webp",
+    items: [
+      { productId: "prod-tpe-android", quantity: 1 },
+      { productId: "prod-tiroir-caisse", quantity: 1 },
+      { productId: "prod-bobines-58", quantity: 1 },
+      { productId: "prod-onduleur-650", quantity: 1 },
+    ],
+    softwareId: "prod-sw-fox-lavage",
     serviceIds: ["prod-srv-install"],
     discountPercent: 5,
     featured: true,
@@ -932,7 +1090,7 @@ export const DEFAULT_PACKS: Pack[] = [
       { productId: "prod-bobines-58", quantity: 1 },
       { productId: "prod-tiroir-caisse", quantity: 1 },
     ],
-    softwareId: "prod-sw-suite-fox",
+    softwareId: "prod-sw-fox-gescom",
     serviceIds: ["prod-srv-formation"],
     discountPercent: 5,
     featured: true,

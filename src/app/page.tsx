@@ -12,6 +12,7 @@ import {
   Truck,
   ShoppingCart,
   ChevronDown,
+  ExternalLink,
   Layers,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
@@ -33,6 +34,26 @@ export default function HomePage() {
     [products]
   );
 
+  const suiteFoxProducts = useMemo(
+    () =>
+      softwareProducts.filter(
+        (sw) =>
+          sw.id.startsWith("prod-sw-fox-") ||
+          sw.officialUrl?.includes("senservicestechnology.online")
+      ),
+    [softwareProducts]
+  );
+
+  const partnerSoftwareProducts = useMemo(
+    () =>
+      softwareProducts.filter(
+        (sw) =>
+          !sw.id.startsWith("prod-sw-fox-") &&
+          !sw.officialUrl?.includes("senservicestechnology.online")
+      ),
+    [softwareProducts]
+  );
+
   const faqItems = [
     {
       q: "Quels moyens de paiement acceptez-vous au Sénégal ?",
@@ -44,7 +65,7 @@ export default function HomePage() {
     },
     {
       q: "Les caisses fonctionnent-elles en cas de coupure Internet ?",
-      a: "Oui. Suite Fox, Odoo POS et nos solutions Windows/Android disposent d'un mode hors-ligne fiable permettant de continuer à encaisser et d'imprimer vos tickets sans interruption. Nous recommandons également nos onduleurs 650 VA / 1000 VA contre les coupures électriques.",
+      a: "Oui. Suite Fox (FoxGescom, FoxPressing, FoxLavage), Odoo POS et nos solutions Windows/Android disposent d'un mode hors-ligne fiable permettant de continuer à encaisser et d'imprimer vos tickets sans interruption. Nous recommandons également nos onduleurs 650 VA / 1000 VA contre les coupures électriques.",
     },
     {
       q: "Quelle est la garantie sur le matériel POS ?",
@@ -409,7 +430,7 @@ export default function HomePage() {
 
       {/* Logiciels certifiés : Suite Fox, Odoo POS & Sage */}
       {softwareProducts.length > 0 && (
-        <section className="space-y-4">
+        <section className="space-y-6">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-secondary)]">
               <Layers className="h-4 w-4" />
@@ -423,67 +444,179 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {softwareProducts.map((sw) => (
-              <article
-                key={sw.id}
-                className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col gap-3 hover:border-[var(--color-secondary)]/60 transition"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-base font-extrabold text-[var(--color-primary)]">
-                    {sw.title.split("—")[0].trim()}
-                  </h3>
-                  {sw.badge && (
-                    <span className="rounded-full bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] text-[10px] font-bold px-2.5 py-0.5 shrink-0">
-                      {sw.badge}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {sw.shortDescription}
-                </p>
-                <ul className="space-y-1.5 text-xs text-slate-700">
-                  {sw.features && sw.features.length > 0
-                    ? sw.features.slice(0, 4).map((feat, i) => (
-                        <li key={i} className="flex items-start gap-1.5">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                          <span>{feat}</span>
-                        </li>
-                      ))
-                    : Object.entries(sw.specs || {})
-                        .slice(0, 3)
-                        .map(([k, v]) => (
-                          <li key={k} className="flex items-start gap-1.5">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                            <span>
-                              <strong>{k} :</strong> {v}
-                            </span>
-                          </li>
-                        ))}
-                </ul>
-                <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-base font-extrabold text-[var(--color-accent)]">
-                    {formatXof(sw.priceXof)}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <Link
-                      href={`/produit/${sw.slug}`}
-                      className="inline-flex items-center rounded-xl border border-slate-200 hover:border-[var(--color-secondary)] text-slate-700 text-xs font-bold px-3 h-10 transition"
-                    >
-                      Voir détails
-                    </Link>
-                    <Link
-                      href={`/configurateur?logiciel=${sw.id}`}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white text-xs font-bold px-3.5 h-10 transition"
-                    >
-                      Configurer
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          {suiteFoxProducts.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm sm:text-base font-extrabold text-[var(--color-primary)]">
+                Suite Fox — Logiciels développés par SenServices Technology
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {suiteFoxProducts.map((sw) => (
+                  <article
+                    key={sw.id}
+                    className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col gap-3 hover:border-[var(--color-secondary)]/60 transition"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-base font-extrabold text-[var(--color-primary)]">
+                        {sw.title.split("—")[0].trim()}
+                      </h4>
+                      {sw.badge && (
+                        <span className="rounded-full bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] text-[10px] font-bold px-2.5 py-0.5 shrink-0">
+                          {sw.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {sw.shortDescription}
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-slate-700">
+                      {sw.features && sw.features.length > 0
+                        ? sw.features.slice(0, 4).map((feat, i) => (
+                            <li key={i} className="flex items-start gap-1.5">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                              <span>{feat}</span>
+                            </li>
+                          ))
+                        : Object.entries(sw.specs || {})
+                            .slice(0, 3)
+                            .map(([k, v]) => (
+                              <li key={k} className="flex items-start gap-1.5">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                                <span>
+                                  <strong>{k} :</strong> {v}
+                                </span>
+                              </li>
+                            ))}
+                    </ul>
+                    <div className="mt-auto pt-3 border-t border-slate-100 space-y-2.5">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-base font-extrabold text-[var(--color-accent)]">
+                          {formatXof(sw.priceXof)}
+                        </span>
+                        {sw.priceSuffix && (
+                          <span className="text-xs font-semibold text-slate-500">
+                            {sw.priceSuffix}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {sw.officialUrl && (
+                          <a
+                            href={sw.officialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/5 hover:bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] text-xs font-bold px-3 h-10 transition"
+                          >
+                            Site officiel
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        <Link
+                          href={`/produit/${sw.slug}`}
+                          className="inline-flex items-center rounded-xl border border-slate-200 hover:border-[var(--color-secondary)] text-slate-700 text-xs font-bold px-3 h-10 transition"
+                        >
+                          Voir détails
+                        </Link>
+                        <Link
+                          href={`/configurateur?logiciel=${sw.id}`}
+                          className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white text-xs font-bold px-3.5 h-10 transition"
+                        >
+                          Configurer
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {partnerSoftwareProducts.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm sm:text-base font-extrabold text-[var(--color-primary)]">
+                Intégrations ERP &amp; Comptabilité partenaires
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {partnerSoftwareProducts.map((sw) => (
+                  <article
+                    key={sw.id}
+                    className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col gap-3 hover:border-[var(--color-secondary)]/60 transition"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-base font-extrabold text-[var(--color-primary)]">
+                        {sw.title.split("—")[0].trim()}
+                      </h4>
+                      {sw.badge && (
+                        <span className="rounded-full bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] text-[10px] font-bold px-2.5 py-0.5 shrink-0">
+                          {sw.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {sw.shortDescription}
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-slate-700">
+                      {sw.features && sw.features.length > 0
+                        ? sw.features.slice(0, 4).map((feat, i) => (
+                            <li key={i} className="flex items-start gap-1.5">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                              <span>{feat}</span>
+                            </li>
+                          ))
+                        : Object.entries(sw.specs || {})
+                            .slice(0, 3)
+                            .map(([k, v]) => (
+                              <li key={k} className="flex items-start gap-1.5">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                                <span>
+                                  <strong>{k} :</strong> {v}
+                                </span>
+                              </li>
+                            ))}
+                    </ul>
+                    <div className="mt-auto pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-base font-extrabold text-[var(--color-accent)]">
+                          {formatXof(sw.priceXof)}
+                        </span>
+                        {sw.priceSuffix && (
+                          <span className="text-xs font-semibold text-slate-500">
+                            {sw.priceSuffix}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {sw.officialUrl && (
+                          <a
+                            href={sw.officialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/5 hover:bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] text-xs font-bold px-3 h-10 transition"
+                          >
+                            Site officiel
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        <Link
+                          href={`/produit/${sw.slug}`}
+                          className="inline-flex items-center rounded-xl border border-slate-200 hover:border-[var(--color-secondary)] text-slate-700 text-xs font-bold px-3 h-10 transition"
+                        >
+                          Voir détails
+                        </Link>
+                        <Link
+                          href={`/configurateur?logiciel=${sw.id}`}
+                          className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white text-xs font-bold px-3.5 h-10 transition"
+                        >
+                          Configurer
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
