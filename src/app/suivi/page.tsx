@@ -75,7 +75,7 @@ export default function SuiviPage() {
     : -1;
 
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-8 space-y-6">
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-8 pb-24 md:pb-8 space-y-6">
       <div className="text-center space-y-2">
         <span className="inline-flex items-center rounded-full bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] px-3 py-1 text-xs font-bold">
           Suivi en temps réel
@@ -181,17 +181,17 @@ export default function SuiviPage() {
                   <div key={step.status} className="text-center space-y-1.5">
                     <div
                       className={cn(
-                        "h-10 w-10 mx-auto rounded-full flex items-center justify-center border-2 transition",
+                        "h-8 w-8 sm:h-10 sm:w-10 mx-auto rounded-full flex items-center justify-center border-2 transition",
                         done
                           ? "bg-[var(--color-secondary)] border-[var(--color-secondary)] text-white"
                           : "bg-slate-50 border-slate-200 text-slate-400"
                       )}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </div>
                     <div
                       className={cn(
-                        "text-[10px] sm:text-xs font-bold leading-tight",
+                        "text-[9px] sm:text-xs font-bold leading-tight break-words",
                         done ? "text-[var(--color-primary)]" : "text-slate-400"
                       )}
                     >

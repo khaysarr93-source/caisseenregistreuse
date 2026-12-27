@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, SlidersHorizontal, ArrowRight } from "lucide-react";
 import type { HeroSlide } from "@/types/pos";
@@ -13,6 +13,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
 
   const count = activeSlides.length;
 
@@ -35,11 +36,28 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const prev = () => setIndex((i) => (i - 1 + count) % count);
   const next = () => setIndex((i) => (i + 1) % count);
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartXRef.current === null || count <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const delta = endX - touchStartXRef.current;
+    if (Math.abs(delta) > 40) {
+      if (delta < 0) next();
+      else prev();
+    }
+    touchStartXRef.current = null;
+  };
+
   return (
     <div
-      className="relative w-full h-[300px] sm:h-[360px] lg:h-[420px] rounded-2xl overflow-hidden shadow-md bg-[var(--color-primary)] group select-none"
+      className="relative w-full min-h-[340px] sm:min-h-[380px] lg:min-h-[420px] rounded-2xl overflow-hidden shadow-md bg-[var(--color-primary)] group select-none"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       {/* Images avec transition fluide */}
       {activeSlides.map((s, i) => (
@@ -60,30 +78,30 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       ))}
 
       {/* Contenu du slide actif */}
-      <div className="relative z-10 h-full flex flex-col justify-center p-5 sm:p-8 lg:p-12 max-w-xl">
-        <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-accent)] text-white text-xs sm:text-sm font-bold px-3.5 py-1 mb-3 shadow-sm">
+      <div className="relative z-10 min-h-[340px] sm:min-h-[380px] lg:min-h-[420px] flex flex-col justify-center p-5 pb-11 sm:p-8 sm:pb-12 lg:p-12 max-w-xl">
+        <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-accent)] text-white text-[11px] sm:text-sm font-bold px-3 sm:px-3.5 py-1 mb-2.5 sm:mb-3 shadow-sm">
           {slide.priceLabel}
         </span>
 
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+        <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
           {slide.title}
         </h1>
 
-        <p className="mt-2.5 text-sm sm:text-base text-white/90 leading-relaxed line-clamp-3">
+        <p className="mt-2 sm:mt-2.5 text-xs sm:text-base text-white/90 leading-relaxed line-clamp-3">
           {slide.subtitle}
         </p>
 
-        <div className="mt-5 flex flex-wrap gap-2.5">
+        <div className="mt-4 sm:mt-5 flex flex-wrap gap-2 sm:gap-2.5">
           <Link
             href={slide.primaryCtaHref || "/configurateur"}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-accent)] hover:opacity-95 text-white font-bold text-sm px-4 sm:px-5 py-3 min-h-[44px] shadow-md transition"
+            className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-[var(--color-accent)] hover:opacity-95 text-white font-bold text-xs sm:text-sm px-3.5 sm:px-5 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[44px] shadow-md transition"
           >
             <span>{slide.primaryCtaLabel || "Voir le pack"}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
             href={slide.secondaryCtaHref || "/configurateur"}
-            className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur border border-white/30 text-white font-semibold text-sm px-4 sm:px-5 py-3 min-h-[44px] transition"
+            className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur border border-white/30 text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-5 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[44px] transition"
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span>{slide.secondaryCtaLabel || "Composer mon pack"}</span>

@@ -206,7 +206,7 @@ export function Header() {
       </div>
 
       {/* Header principal */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 md:h-[72px] flex items-center gap-2 sm:gap-3 md:gap-6">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-4 h-[60px] sm:h-16 md:h-[72px] flex items-center gap-1.5 sm:gap-3 md:gap-6">
         <Link
           href="/"
           className="shrink-0 flex items-center gap-2 min-w-0 logo-dark-pill transition"
@@ -214,7 +214,7 @@ export function Header() {
           <img
             src={settings.logoUrl || "/images/logo-senservices.svg"}
             alt={settings.brandName}
-            className="h-9 sm:h-10 md:h-11 w-auto object-contain"
+            className="h-8 sm:h-10 md:h-11 max-w-[132px] sm:max-w-none w-auto object-contain"
           />
         </Link>
 
@@ -244,12 +244,12 @@ export function Header() {
         </div>
 
         {/* Actions */}
-        <nav className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <nav className="ml-auto flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={() => setMobileSearchOpen((v) => !v)}
             aria-label="Rechercher"
-            className="md:hidden inline-flex items-center justify-center h-11 w-11 rounded-xl border border-slate-200 bg-white text-slate-700"
+            className="md:hidden inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-xl border border-slate-200 bg-white text-slate-700 shrink-0"
           >
             {mobileSearchOpen ? (
               <X className="h-5 w-5" />
@@ -278,7 +278,7 @@ export function Header() {
             onClick={toggleTheme}
             title={theme === "dark" ? "Passer en mode jour" : "Passer en mode nuit"}
             aria-label={theme === "dark" ? "Passer en mode jour" : "Passer en mode nuit"}
-            className="inline-flex items-center justify-center h-11 w-11 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-[var(--color-secondary)] transition cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-[var(--color-secondary)] transition cursor-pointer shrink-0"
           >
             {theme === "dark" ? (
               <Sun className="h-5 w-5 text-amber-400" />
@@ -290,7 +290,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
-            className="relative inline-flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-[var(--color-secondary)] transition min-w-[44px] cursor-pointer"
+            className="relative inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:h-11 sm:px-3 rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-[var(--color-secondary)] transition min-w-[40px] sm:min-w-[44px] cursor-pointer shrink-0"
             aria-label={`Panier (${cartCount} articles)`}
           >
             <ShoppingCart className="h-5 w-5 text-[var(--color-primary)]" />
@@ -306,7 +306,7 @@ export function Header() {
             href="/admin"
             title="Espace Administration"
             aria-label="Administration"
-            className="inline-flex items-center justify-center h-11 w-11 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-[var(--color-primary)] hover:border-[var(--color-primary)] transition"
+            className="inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-[var(--color-primary)] hover:border-[var(--color-primary)] transition shrink-0"
           >
             <Settings className="h-5 w-5" />
           </Link>

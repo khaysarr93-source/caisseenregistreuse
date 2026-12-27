@@ -443,7 +443,7 @@ export default function PanierPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 space-y-6">
+    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 pb-24 md:pb-8 space-y-6">
       <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)]">
         Mon panier &amp; validation de commande
       </h1>
@@ -454,12 +454,12 @@ export default function PanierPage() {
           {cart.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-2xl border border-slate-200/80 p-4 flex gap-3 sm:gap-4 shadow-xs"
+              className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 flex gap-3 sm:gap-4 shadow-xs"
             >
               <img
                 src={item.imageUrl || "/images/hero-commerce.webp"}
                 alt={item.title}
-                className="h-20 w-24 rounded-xl object-cover shrink-0 bg-slate-100"
+                className="h-16 w-20 sm:h-20 sm:w-24 rounded-xl object-cover shrink-0 bg-slate-100"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
@@ -491,7 +491,7 @@ export default function PanierPage() {
                   </ul>
                 )}
 
-                <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-1 border border-slate-200 rounded-lg bg-slate-50 p-0.5">
                     <button
                       type="button"

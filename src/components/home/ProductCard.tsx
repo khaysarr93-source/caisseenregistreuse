@@ -41,7 +41,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.badge && (
             <span
               className={cn(
-                "absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs",
+                "absolute top-2 left-2 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-xs",
                 product.badge === "Nouveau" &&
                   "bg-[var(--color-secondary)] text-white",
                 product.badge === "Populaire" &&
@@ -58,35 +58,35 @@ export function ProductCard({ product }: { product: Product }) {
             onClick={() => setQuickViewOpen(true)}
             aria-label={`Aperçu rapide de ${product.title}`}
             title="Aperçu rapide"
-            className="absolute top-2.5 right-2.5 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-[var(--color-secondary)] shadow-xs flex items-center justify-center transition opacity-95 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+            className="absolute top-2 right-2 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-[var(--color-secondary)] shadow-xs flex items-center justify-center transition opacity-95 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
           >
-            <Eye className="h-4 w-4" />
+            <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
         </div>
 
-        <div className="p-4 flex flex-col flex-1">
+        <div className="p-2.5 sm:p-4 flex flex-col flex-1">
           <Link href={`/produit/${product.slug}`}>
-            <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 group-hover:text-[var(--color-secondary)] transition line-clamp-2 leading-snug">
+            <h3 className="text-xs sm:text-[15px] font-bold text-slate-900 group-hover:text-[var(--color-secondary)] transition line-clamp-2 leading-snug">
               {product.title}
             </h3>
           </Link>
 
-          <p className="mt-1.5 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+          <p className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 line-clamp-2 leading-relaxed">
             {product.shortDescription}
           </p>
 
-          <div className="mt-auto pt-4 flex items-center justify-between gap-2">
-            <div>
-              <div className="text-base sm:text-lg font-extrabold text-[var(--color-accent)] leading-tight">
+          <div className="mt-auto pt-2.5 sm:pt-4 flex items-end justify-between gap-1.5">
+            <div className="min-w-0">
+              <div className="text-[13px] sm:text-lg font-extrabold text-[var(--color-accent)] leading-tight">
                 {formatXof(product.priceXof)}
                 {product.priceSuffix ? (
-                  <span className="text-[11px] font-semibold text-slate-500">
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500">
                     {" "}
                     {product.priceSuffix}
                   </span>
                 ) : null}
               </div>
-              <div className="text-[11px] text-emerald-600 font-medium">
+              <div className="text-[10px] sm:text-[11px] text-emerald-600 font-medium">
                 {product.stock > 0 ? "En stock" : "Sur commande"}
               </div>
             </div>
@@ -95,7 +95,7 @@ export function ProductCard({ product }: { product: Product }) {
               type="button"
               onClick={() => handleAdd(1)}
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 h-11 min-w-[44px] text-xs font-bold transition cursor-pointer",
+                "inline-flex items-center justify-center gap-1.5 rounded-xl h-9 w-9 sm:h-11 sm:w-auto sm:px-3 min-w-[36px] sm:min-w-[44px] text-xs font-bold transition cursor-pointer shrink-0",
                 added
                   ? "bg-emerald-600 text-white"
                   : "bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white"

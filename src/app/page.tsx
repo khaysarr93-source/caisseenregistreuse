@@ -194,7 +194,7 @@ export default function HomePage() {
       </section>
 
       {/* Bandeau de réassurance */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {[
           {
             icon: Truck,
@@ -221,16 +221,18 @@ export default function HomePage() {
           return (
             <div
               key={item.title}
-              className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-start gap-3 shadow-xs"
+              className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 shadow-xs"
             >
-              <div className="h-10 w-10 rounded-xl bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] flex items-center justify-center shrink-0">
-                <Icon className="h-5 w-5" />
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] flex items-center justify-center shrink-0">
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-sm font-bold text-[var(--color-primary)] leading-snug">
+                <h2 className="text-xs sm:text-sm font-bold text-[var(--color-primary)] leading-snug">
                   {item.title}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">{item.desc}</p>
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">
+                  {item.desc}
+                </p>
               </div>
             </div>
           );
@@ -245,7 +247,7 @@ export default function HomePage() {
               Configurateur temps réel • FCFA (XOF)
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Composez votre pack caisse en 4 étapes
+              Composez votre pack caisse en 6 étapes guidées
             </h2>
             <p className="mt-2 text-sm sm:text-base text-white/85">
               Sélectionnez votre secteur d&apos;activité, votre terminal, vos périphériques
@@ -348,7 +350,7 @@ export default function HomePage() {
                   )}
                 </div>
 
-                <div className="p-5 flex flex-col flex-1">
+                <div className="p-4 sm:p-5 flex flex-col flex-1">
                   <h3 className="text-base font-extrabold text-slate-900">
                     {pack.title}
                   </h3>
@@ -365,7 +367,7 @@ export default function HomePage() {
                     ))}
                   </ul>
 
-                  <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="mt-auto pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       {calc.discountXof > 0 && (
                         <div className="text-xs text-slate-400 line-through">
@@ -421,7 +423,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {featuredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -470,7 +472,7 @@ export default function HomePage() {
                         </span>
                       )}
                     </Link>
-                    <div className="p-5 flex flex-col gap-3 flex-1">
+                    <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">
                       <h4 className="text-base font-extrabold text-[var(--color-primary)]">
                         {sw.title.split("—")[0].trim()}
                       </h4>
@@ -567,7 +569,7 @@ export default function HomePage() {
                         </span>
                       )}
                     </Link>
-                    <div className="p-5 flex flex-col gap-3 flex-1">
+                    <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">
                       <h4 className="text-base font-extrabold text-[var(--color-primary)]">
                         {sw.title.split("—")[0].trim()}
                       </h4>

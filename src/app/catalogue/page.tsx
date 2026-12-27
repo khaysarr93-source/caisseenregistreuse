@@ -60,7 +60,7 @@ function CatalogueContent() {
   }, [products, selectedCategory, badgeFilter, searchQuery, sortBy]);
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 space-y-6">
+    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 pb-24 md:pb-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)]">
@@ -182,7 +182,7 @@ function CatalogueContent() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

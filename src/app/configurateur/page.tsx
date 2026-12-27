@@ -646,7 +646,7 @@ function ConfigurateurContent() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 pb-32 lg:pb-12 space-y-6">
+    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 pb-40 lg:pb-12 space-y-6">
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] px-3 py-1 text-xs font-bold mb-2">
           Assistant guidé en 6 étapes • FCFA (XOF)
@@ -1141,20 +1141,20 @@ function ConfigurateurContent() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                          <th className="py-3 px-3 sm:px-4">Équipement / Option</th>
+                          <th className="py-3 px-2.5 sm:px-4">Équipement / Option</th>
                           <th className="py-3 px-2 text-center">Qté</th>
                           <th className="py-3 px-3 text-right hidden sm:table-cell">
                             Prix unit.
                           </th>
-                          <th className="py-3 px-3 sm:px-4 text-right">Total</th>
+                          <th className="py-3 px-2.5 sm:px-4 text-right">Total</th>
                           <th className="py-3 px-2 sm:px-3 text-right">Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                         {pricing.lines.map((line) => (
                           <tr key={`${line.group}-${line.productId}`} className="hover:bg-slate-50/70">
-                            <td className="py-3 px-3 sm:px-4">
-                              <div className="font-bold text-slate-900 leading-snug">
+                            <td className="py-3 px-2.5 sm:px-4">
+                              <div className="font-bold text-slate-900 leading-snug break-words">
                                 {line.title}
                               </div>
                               <div className="text-[11px] font-semibold text-slate-500 mt-0.5">
@@ -1167,7 +1167,7 @@ function ConfigurateurContent() {
                             <td className="py-3 px-3 text-right text-slate-600 whitespace-nowrap hidden sm:table-cell">
                               {formatXof(line.unitPriceXof)}
                             </td>
-                            <td className="py-3 px-3 sm:px-4 text-right font-extrabold text-slate-900 whitespace-nowrap">
+                            <td className="py-3 px-2.5 sm:px-4 text-right font-extrabold text-slate-900 whitespace-nowrap">
                               {formatXof(line.lineTotalXof)}
                             </td>
                             <td className="py-3 px-2 sm:px-3 text-right whitespace-nowrap">
@@ -1257,12 +1257,12 @@ function ConfigurateurContent() {
             )}
 
             {/* Pied de navigation Précédent / Suivant */}
-            <div className="pt-5 mt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-5 mt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => goToStep(currentStep - 1)}
                 disabled={currentStep === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed bg-white text-slate-700 font-bold text-xs sm:text-sm h-11 px-4 transition cursor-pointer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed bg-white text-slate-700 font-bold text-xs sm:text-sm h-11 px-4 transition cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Précédent
@@ -1280,7 +1280,7 @@ function ConfigurateurContent() {
                 <button
                   type="button"
                   onClick={() => goToStep(currentStep + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-secondary)] hover:opacity-95 text-white font-bold text-xs sm:text-sm h-11 px-5 shadow-xs transition cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-secondary)] hover:opacity-95 text-white font-bold text-xs sm:text-sm h-11 px-5 shadow-xs transition cursor-pointer"
                 >
                   Suivant : {WIZARD_STEPS[currentStep + 1].shortLabel}
                   <ArrowRight className="h-4 w-4" />
@@ -1291,7 +1291,7 @@ function ConfigurateurContent() {
                 <button
                   type="button"
                   onClick={() => goToStep(5)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-accent)] hover:opacity-95 text-white font-bold text-xs sm:text-sm h-11 px-5 shadow-xs transition cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-accent)] hover:opacity-95 text-white font-bold text-xs sm:text-sm h-11 px-5 shadow-xs transition cursor-pointer"
                 >
                   Voir le récapitulatif
                   <ArrowRight className="h-4 w-4" />
@@ -1303,7 +1303,7 @@ function ConfigurateurContent() {
                   type="button"
                   onClick={handleOrderPack}
                   disabled={pricing.lines.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-accent)] hover:opacity-95 disabled:opacity-50 text-white font-bold text-xs sm:text-sm h-11 px-5 shadow-xs transition cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-accent)] hover:opacity-95 disabled:opacity-50 text-white font-bold text-xs sm:text-sm h-11 px-5 shadow-xs transition cursor-pointer"
                 >
                   <ShoppingCart className="h-4 w-4" />
                   Commander ce pack
@@ -1350,13 +1350,25 @@ function ConfigurateurContent() {
             </div>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setMobileDrawerOpen((v) => !v)}
-            className="rounded-xl bg-[var(--color-accent)] text-white font-bold text-xs px-4 h-11 shrink-0 cursor-pointer"
-          >
-            {mobileDrawerOpen ? "Fermer" : "Devis / Commander"}
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {currentStep < 5 && !mobileDrawerOpen && (
+              <button
+                type="button"
+                onClick={() => goToStep(currentStep + 1)}
+                className="inline-flex items-center gap-1 rounded-xl bg-[var(--color-secondary)] text-white font-bold text-xs px-3 h-11 cursor-pointer"
+              >
+                Suivant
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen((v) => !v)}
+              className="rounded-xl bg-[var(--color-accent)] text-white font-bold text-xs px-3 h-11 cursor-pointer"
+            >
+              {mobileDrawerOpen ? "Fermer" : currentStep < 5 ? "Détails" : "Devis / Commander"}
+            </button>
+          </div>
         </div>
       </div>
 
