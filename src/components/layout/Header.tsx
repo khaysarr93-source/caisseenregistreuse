@@ -15,12 +15,15 @@ import {
   X,
   ArrowRight,
   PackageCheck,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { buildWhatsAppUrl, formatXof } from "@/lib/utils";
 
 export function Header() {
-  const { settings, products, packs, cartCount, setCartDrawerOpen } = useStore();
+  const { settings, products, packs, cartCount, setCartDrawerOpen, theme, toggleTheme } =
+    useStore();
   const [searchTerm, setSearchTerm] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -204,7 +207,10 @@ export function Header() {
 
       {/* Header principal */}
       <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 md:h-[72px] flex items-center gap-2 sm:gap-3 md:gap-6">
-        <Link href="/" className="shrink-0 flex items-center gap-2 min-w-0">
+        <Link
+          href="/"
+          className="shrink-0 flex items-center gap-2 min-w-0 logo-dark-pill transition"
+        >
           <img
             src={settings.logoUrl || "/images/logo-senservices.svg"}
             alt={settings.brandName}
@@ -266,6 +272,20 @@ export function Header() {
             <SlidersHorizontal className="h-4 w-4" />
             <span>Composer mon pack</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={theme === "dark" ? "Passer en mode jour" : "Passer en mode nuit"}
+            aria-label={theme === "dark" ? "Passer en mode jour" : "Passer en mode nuit"}
+            className="inline-flex items-center justify-center h-11 w-11 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-[var(--color-secondary)] transition cursor-pointer shrink-0"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-5 w-5 text-amber-400" />
+            ) : (
+              <Moon className="h-5 w-5 text-slate-700" />
+            )}
+          </button>
 
           <button
             type="button"

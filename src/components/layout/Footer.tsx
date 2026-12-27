@@ -25,7 +25,7 @@ export function Footer() {
     <footer className="bg-[var(--color-primary)] text-white mt-12 pb-20 md:pb-0">
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         <div>
-          <div className="inline-block bg-white rounded-xl p-2 mb-4">
+          <div className="inline-block bg-white rounded-xl p-2 mb-4 keep-light">
             <img
               src={settings.logoUrl || "/images/logo-senservices.svg"}
               alt={settings.brandName}

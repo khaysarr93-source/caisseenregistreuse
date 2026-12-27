@@ -200,9 +200,9 @@ export default function PanierPage() {
 
           {/* Bloc paiement guidé selon le mode choisi */}
           {confirmedOrder.paymentMethod === "Wave" && (
-            <div className="rounded-2xl border-2 border-[#1DC3FF]/60 bg-[#E8F8FF] p-4 sm:p-5 space-y-3">
+            <div className="rounded-2xl border-2 border-[#1DC3FF]/60 bg-[#E8F8FF] dark:bg-sky-950/40 p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[#005B8A]">
+                <div className="flex items-center gap-2 text-[#005B8A] dark:text-sky-300">
                   <Smartphone className="h-5 w-5" />
                   <h2 className="text-base font-extrabold">
                     Finaliser le paiement par Wave
@@ -233,7 +233,7 @@ export default function PanierPage() {
               </div>
 
               {waveQr && (
-                <div className="bg-white rounded-xl p-3 border border-sky-200 text-center space-y-1.5">
+                <div className="bg-white rounded-xl p-3 border border-sky-200 text-center space-y-1.5 keep-light">
                   <img
                     src={waveQr}
                     alt="QR Code Wave SenServices"
@@ -264,9 +264,9 @@ export default function PanierPage() {
           )}
 
           {confirmedOrder.paymentMethod === "Orange Money" && (
-            <div className="rounded-2xl border-2 border-[#FF7900]/60 bg-[#FFF4EB] p-4 sm:p-5 space-y-3">
+            <div className="rounded-2xl border-2 border-[#FF7900]/60 bg-[#FFF4EB] dark:bg-orange-950/35 p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[#B84A00]">
+                <div className="flex items-center gap-2 text-[#B84A00] dark:text-orange-300">
                   <Smartphone className="h-5 w-5" />
                   <h2 className="text-base font-extrabold">
                     Finaliser le paiement par Orange Money
@@ -304,7 +304,7 @@ export default function PanierPage() {
               </div>
 
               {omQr && (
-                <div className="bg-white rounded-xl p-3 border border-orange-200 text-center space-y-1.5">
+                <div className="bg-white rounded-xl p-3 border border-orange-200 text-center space-y-1.5 keep-light">
                   <img
                     src={omQr}
                     alt="QR Code Orange Money SenServices"

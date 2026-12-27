@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --color-primary: #0f2b5b;
@@ -24,6 +25,199 @@ body {
   overflow-x: hidden;
   max-width: 100vw;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* =========================================================
+   MODE NUIT (Dark Mode) — Couvre vitrine, configurateur & admin
+   ========================================================= */
+html.dark,
+html.dark body {
+  background-color: #0b1220;
+  color: #f1f5f9;
+}
+
+/* Surfaces principales (hors zones protégées .keep-light) */
+html.dark .bg-white:not(.keep-light):not(.keep-light *) {
+  background-color: #111b2e;
+}
+html.dark .bg-white\/95:not(.keep-light):not(.keep-light *) {
+  background-color: rgba(17, 27, 46, 0.95);
+}
+html.dark .bg-white\/90:not(.keep-light):not(.keep-light *) {
+  background-color: rgba(17, 27, 46, 0.9);
+}
+html.dark .bg-white\/80:not(.keep-light):not(.keep-light *) {
+  background-color: rgba(17, 27, 46, 0.8);
+}
+html.dark .hover\:bg-white:hover:not(.keep-light),
+html.dark .focus\:bg-white:focus:not(.keep-light) {
+  background-color: #1a2742;
+}
+
+html.dark .bg-slate-50:not(.keep-light):not(.keep-light *),
+html.dark .bg-slate-50\/70:not(.keep-light):not(.keep-light *),
+html.dark .bg-slate-50\/60:not(.keep-light):not(.keep-light *) {
+  background-color: #162238;
+}
+html.dark .hover\:bg-slate-50:hover:not(.keep-light),
+html.dark .hover\:bg-slate-50\/70:hover:not(.keep-light) {
+  background-color: #1d2c48;
+}
+html.dark .bg-slate-100:not(.keep-light):not(.keep-light *) {
+  background-color: #1d2b45;
+}
+html.dark .hover\:bg-slate-100:hover:not(.keep-light) {
+  background-color: #263858;
+}
+html.dark .bg-slate-200:not(.keep-light):not(.keep-light *),
+html.dark .bg-slate-200\/70:not(.keep-light):not(.keep-light *) {
+  background-color: #293956;
+}
+html.dark .hover\:bg-slate-200:hover:not(.keep-light) {
+  background-color: #344769;
+}
+
+/* Badges et encarts teintés */
+html.dark .bg-sky-50 {
+  background-color: rgba(14, 165, 233, 0.14);
+}
+html.dark .bg-sky-200\/70 {
+  background-color: rgba(56, 189, 248, 0.2);
+}
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/70 {
+  background-color: rgba(16, 185, 129, 0.15);
+}
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.15);
+}
+html.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.16);
+}
+html.dark .bg-orange-50 {
+  background-color: rgba(249, 115, 22, 0.16);
+}
+html.dark .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.16);
+}
+html.dark .bg-purple-50 {
+  background-color: rgba(168, 85, 247, 0.16);
+}
+html.dark .bg-indigo-50 {
+  background-color: rgba(99, 102, 241, 0.16);
+}
+
+/* Textes */
+html.dark .text-slate-900:not(.keep-light):not(.keep-light *) {
+  color: #f8fafc;
+}
+html.dark .text-slate-800:not(.keep-light):not(.keep-light *) {
+  color: #e2e8f0;
+}
+html.dark .text-slate-700:not(.keep-light):not(.keep-light *) {
+  color: #cbd5e1;
+}
+html.dark .text-slate-600:not(.keep-light):not(.keep-light *),
+html.dark .text-slate-500:not(.keep-light):not(.keep-light *) {
+  color: #94a3b8;
+}
+html.dark .text-slate-400:not(.keep-light):not(.keep-light *) {
+  color: #64748b;
+}
+html.dark .text-\[var\(--color-primary\)\]:not(.keep-light):not(.keep-light *) {
+  color: #dbeafe;
+}
+html.dark .hover\:text-\[var\(--color-primary\)\]:hover:not(.keep-light) {
+  color: #ffffff;
+}
+
+/* Textes de statut lisibles sur fond sombre */
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+  color: #6ee7b7;
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #fcd34d;
+}
+html.dark .text-red-700,
+html.dark .text-red-800 {
+  color: #fca5a5;
+}
+html.dark .text-sky-700,
+html.dark .text-sky-800,
+html.dark .text-sky-900 {
+  color: #7dd3fc;
+}
+html.dark .text-blue-700,
+html.dark .text-blue-800 {
+  color: #93c5fd;
+}
+html.dark .text-orange-700,
+html.dark .text-orange-800 {
+  color: #fdba74;
+}
+
+/* Bordures et séparateurs */
+html.dark .border-slate-100:not(.keep-light):not(.keep-light *),
+html.dark .border-slate-200:not(.keep-light):not(.keep-light *),
+html.dark .border-slate-200\/80:not(.keep-light):not(.keep-light *),
+html.dark .border-slate-300:not(.keep-light):not(.keep-light *) {
+  border-color: #243452;
+}
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #243452;
+}
+html.dark .border-\[var\(--color-primary\)\] {
+  border-color: #60a5fa;
+}
+html.dark .border-sky-200,
+html.dark .border-sky-200\/80 {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+html.dark .border-red-200,
+html.dark .border-red-300 {
+  border-color: rgba(248, 113, 113, 0.35);
+}
+html.dark .border-orange-200,
+html.dark .border-orange-300 {
+  border-color: rgba(251, 146, 60, 0.35);
+}
+
+/* Champs de formulaire en mode nuit */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+html.dark textarea,
+html.dark select {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #2b3d5e;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+/* Zones volontairement maintenues claires (logos & QR codes de paiement) */
+html.dark .keep-light {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+html.dark .logo-dark-pill {
+  background-color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 12px;
 }
 
 /* Scrollbar discrète pour les barres horizontales mobiles */

@@ -31,6 +31,9 @@ import type {
 } from "@/types/pos";
 
 const CART_STORAGE_KEY = "senservices_pos_cart_v1";
+const THEME_STORAGE_KEY = "senservices_pos_theme_v1";
+
+export type ThemeMode = "light" | "dark";
 
 interface StoreContextValue {
   settings: SiteSettings;
@@ -41,6 +44,10 @@ interface StoreContextValue {
   dataSource: "firestore" | "cache" | "seed";
   isOnline: boolean;
   refreshCatalog: () => Promise<void>;
+  // Thème clair / nuit
+  theme: ThemeMode;
+  setTheme: (mode: ThemeMode) => void;
+  toggleTheme: () => void;
   // Panier & UX
   cart: CartItem[];
   cartCount: number;
@@ -57,14 +64,30 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
-function applyThemeColors(settings: SiteSettings) {
+function applyThemeColors(settings: SiteSettings, isDark: boolean) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   root.style.setProperty("--color-primary", settings.colors.primary || "#0F2B5B");
   root.style.setProperty("--color-secondary", settings.colors.secondary || "#0077FF");
   root.style.setProperty("--color-accent", settings.colors.accent || "#F97316");
-  root.style.setProperty("--color-bg", settings.colors.background || "#F4F6FA");
-  root.style.setProperty("--color-surface", settings.colors.surface || "#FFFFFF");
+  if (isDark) {
+    root.style.setProperty("--color-bg", "#0B1220");
+    root.style.setProperty("--color-surface", "#111B2E");
+    root.classList.add("dark");
+    root.style.colorScheme = "dark";
+  } else {
+    root.style.setProperty("--color-bg", settings.colors.background || "#F4F6FA");
+    root.style.setProperty("--color-surface", settings.colors.surface || "#FFFFFF");
+    root.classList.remove("dark");
+    root.style.colorScheme = "light";
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute(
+      "content",
+      isDark ? "#0B1220" : settings.colors.primary || "#0F2B5B"
+    );
+  }
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -78,7 +101,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState(true);
+  const [theme, setThemeState] = useState<ThemeMode>("light");
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const setTheme = useCallback((mode: ThemeMode) => {
+    setThemeState(mode);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next: ThemeMode = prev === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   const latestBundleRef = useRef({
     categories: DEFAULT_CATEGORIES,
@@ -106,13 +151,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setProducts(bundle.products);
       setPacks(bundle.packs);
       setDataSource(bundle.source);
-      applyThemeColors(bundle.settings);
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    // Restauration du thème clair / nuit
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setThemeState(savedTheme);
+      } else if (
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+      ) {
+        setThemeState("dark");
+      }
+    } catch {
+      // ignore
+    }
+
     // Hydratation immédiate depuis le cache local (rapide sur 4G)
     const cached = loadCatalogCache();
     if (cached) {
@@ -121,9 +181,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setProducts(cached.products);
       setPacks(cached.packs);
       setDataSource("cache");
-      applyThemeColors(cached.settings);
-    } else {
-      applyThemeColors(DEFAULT_SETTINGS);
     }
 
     // Restauration du panier
@@ -163,7 +220,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             } as SiteSettings;
             setSettings(remote);
             setDataSource("firestore");
-            applyThemeColors(remote);
             saveCatalogCache({
               settings: remote,
               categories: latestBundleRef.current.categories,
@@ -189,8 +245,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [refreshCatalog]);
 
   useEffect(() => {
-    applyThemeColors(settings);
-  }, [settings]);
+    applyThemeColors(settings, theme === "dark");
+  }, [settings, theme]);
 
   useEffect(() => {
     try {
@@ -254,6 +310,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       dataSource,
       isOnline,
       refreshCatalog,
+      theme,
+      setTheme,
+      toggleTheme,
       cart,
       cartCount,
       cartSubtotalXof,
@@ -275,6 +334,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       dataSource,
       isOnline,
       refreshCatalog,
+      theme,
+      setTheme,
+      toggleTheme,
       cart,
       cartCount,
       cartSubtotalXof,
