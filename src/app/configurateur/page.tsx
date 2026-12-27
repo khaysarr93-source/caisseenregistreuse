@@ -808,6 +808,13 @@ function ConfigurateurContent() {
                       )}
                     >
                       <div>
+                        <div className="aspect-[16/9] rounded-lg overflow-hidden mb-2.5 bg-slate-50 border border-slate-100">
+                          <img
+                            src={sw.images[0] || "/images/products/prod-software.webp"}
+                            alt={sw.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
                         <div className="flex items-center justify-between gap-1">
                           <span className="text-sm font-bold text-slate-900">
                             {sw.title.split("—")[0].trim()}
@@ -1064,6 +1071,13 @@ function ConfigurateurContent() {
               </button>
             </div>
             <div className="p-5 space-y-4">
+              <div className="aspect-[16/9] rounded-xl overflow-hidden bg-slate-50 border border-slate-100">
+                <img
+                  src={infoSoftware.images[0] || "/images/products/prod-software.webp"}
+                  alt={infoSoftware.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <p className="text-sm text-slate-700 leading-relaxed">
                 {infoSoftware.longDescription || infoSoftware.shortDescription}
               </p>

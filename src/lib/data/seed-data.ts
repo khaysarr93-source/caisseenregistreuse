@@ -641,7 +641,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceSuffix: "/ mois",
     stock: 99,
     officialUrl: "https://foxgescom.senservicestechnology.online",
-    images: ["/images/products/prod-software.webp"],
+    images: ["/images/products/prod-sw-fox-gescom.webp"],
     specs: {
       Gamme: "Suite Fox (The Fox ERP) — SenServices Technology",
       "Tarifs officiels": "Essai gratuit 15j • Basic : 15 000 FCFA/mois • Illimité : 30 000 FCFA/mois",
@@ -698,7 +698,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceSuffix: "/ mois",
     stock: 99,
     officialUrl: "https://foxpressing.senservicestechnology.online",
-    images: ["/images/products/prod-software.webp"],
+    images: ["/images/products/prod-sw-fox-pressing.webp"],
     specs: {
       Gamme: "Suite Fox (FOX' PRESSING) — SenServices Technology",
       "Tarifs officiels": "Gratuit (≤50 cmd/mois) • Pro : 15 000 FCFA/mois (150 000/an) • Entreprise : 30 000 FCFA/mois",
@@ -755,7 +755,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceSuffix: "/ mois",
     stock: 99,
     officialUrl: "https://foxlavage.senservicestechnology.online",
-    images: ["/images/products/prod-software.webp"],
+    images: ["/images/products/prod-sw-fox-lavage.webp"],
     specs: {
       Gamme: "Suite Fox (Fox'Wash) — SenServices Technology",
       "Tarifs officiels": "Essai gratuit 15j • Pro : 9 900 FCFA/mois • Business : 24 900 FCFA/mois",
@@ -810,7 +810,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     categoryId: "cat-logiciels",
     priceXof: 185000,
     stock: 99,
-    images: ["/images/products/prod-software.webp"],
+    images: ["/images/products/prod-sw-odoo.webp"],
     specs: {
       Architecture: "Cloud ou serveur local hybride",
       Modules: "POS, Restaurant, Stocks multi-dépôts, Achats, Facturation",
@@ -843,7 +843,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     categoryId: "cat-logiciels",
     priceXof: 260000,
     stock: 99,
-    images: ["/images/products/prod-software.webp"],
+    images: ["/images/products/prod-sw-sage.webp"],
     specs: {
       Éditeur: "Sage (intégration certifiée)",
       Modules: "Caisse, Devis/Factures, Comptabilité & États OHADA",
